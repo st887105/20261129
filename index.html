@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <title>車城國小｜學生作品畫廊與按讚投票系統</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* 載入 Inter 字體 */
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+
+    body {
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        padding: 80px 20px 20px; /* 增加 padding-top 為導覽列預留空間 */
+        background-color: #f0f2f5;
+        color: #333;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* --- 導覽列樣式 --- */
+    #mainNav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 15px 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        z-index: 1000;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #mainNav button {
+        padding: 10px 20px;
+        background: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s;
+        color: #333;
+    }
+    
+    /* 手機版導覽按鈕調整 */
+    @media (max-width: 768px) {
+        #mainNav {
+            padding: 10px 10px;
+            gap: 6px;
+        }
+        
+        #mainNav button {
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+    }
+
+    #mainNav button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    #mainNav button.active {
+        background: #ffd700;
+        color: #333;
+        font-weight: 700;
+    }
+
+    /* --- 視圖切換樣式 --- */
+    .view {
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+        width: 100%;
+        animation: fadeIn 0.5s;
+    }
+
+    .view.active {
+        display: block;
+        opacity: 1;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- 共用樣式 --- */
+    .container {
+        width: 100%;
+        max-width: 600px;
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin: 0 auto 20px;
+    }
+    
+    /* 手機版容器調整 */
+    @media (max-width: 768px) {
+        body {
+            padding: 70px 10px 20px;
+        }
+        
+        .container {
+            padding: 20px 15px;
+            margin: 0 0 20px 0;
+            border-radius: 8px;
+        }
+    }
+
+    h1, h2 {
+        text-align: center;
+        color: #007BFF;
+        margin-bottom: 30px;
+    }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.8em; }
+    
+    /* 手機版標題調整 */
+    @media (max-width: 768px) {
+        h1 { font-size: 1.5em; margin-bottom: 20px; }
+        h2 { font-size: 1.3em; margin-bottom: 20px; }
+    }
+
+    .section-title {
+        font-size: 1.25em;
+        font-weight: 700;
+        color: #333;
+        margin-top: 20px;
+        margin-bottom: 15px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #eee;
+    }
+    
+    /* 手機版區塊標題調整 */
+    @media (max-width: 768px) {
+        .section-title {
+            font-size: 1.1em;
+            margin-top: 15px;
+            margin-bottom: 12px;
+        }
+    }
+
+    .form-group { margin-bottom: 20px; }
+    
+    /* 手機版表單組調整 */
+    @media (max-width: 768px) {
+        .form-group { margin-bottom: 18px; }
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    input[type="text"], input[type="password"], select, input[type="file"], textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 1em;
+        transition: border-color 0.3s;
+    }
+    
+    /* 手機版輸入欄位優化 */
+    @media (max-width: 768px) {
+        input[type="text"], input[type="password"], select, input[type="file"], textarea {
+            padding: 14px 12px;
+            font-size: 16px; /* 防止 iOS 自動縮放 */
+        }
+        
+        textarea {
+            min-height: 100px;
+        }
+        
+        label {
+            font-size: 15px;
+        }
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+        border-color: #007BFF;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    }
+
+    select:disabled { background-color: #f5f5f5; }
+
+    .btn {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.3s, opacity 0.3s;
+        text-align: center;
+    }
+    
+    /* 手機版按鈕優化 */
+    @media (max-width: 768px) {
+        .btn {
+            padding: 15px 12px;
+            font-size: 1em;
+        }
+    }
+
+    .btn-primary { background-color: #28a745; color: white; margin-top: 20px; }
+    .btn-primary:hover:not(:disabled) { background-color: #218838; }
+    .btn-secondary { background-color: #ffc107; color: #333; margin-top: 10px; }
+    .btn-secondary:hover:not(:disabled) { background-color: #e0a800; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-weight: 600;
+        text-align: center;
+        display: none;
+    }
+    
+    /* 手機版提示訊息調整 */
+    @media (max-width: 768px) {
+        .alert {
+            padding: 12px;
+            font-size: 14px;
+        }
+    }
+    .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .alert-info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+    .admin-section {
+        display: none;
+        border-top: 2px solid #eee;
+        padding-top: 20px;
+        margin-top: 20px;
+    }
+    .admin-section.show { display: block; }
+    
+    /* 手機版管理員區域調整 */
+    @media (max-width: 768px) {
+        .admin-section {
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+    }
+
+    /* --- 畫廊頁面樣式 --- */
+    .gallery-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 15px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .folder-name {
+        color: #666;
+        font-size: 1.2em;
+        margin-top: -10px;
+        margin-bottom: 10px;
+    }
+
+    #galleryContainer {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+        #galleryContainer {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 0 5px;
+        }
+        
+        .gallery-header {
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .folder-name {
+            font-size: 1em;
+        }
+    }
+
+    .card {
+        background-color: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .image-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 75%; /* 4:3 ratio */
+        overflow: hidden;
+        background-color: #eee;
+    }
+
+    .card img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* 將 object-fit 改為 contain */
+        transition: opacity 0.3s;
+    }
+
+    .content {
+        padding: 15px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .card-title {
+        font-size: 1.1em;
+        font-weight: 700;
+        color: #333;
+        margin: 0 0 5px 0;
+        word-break: break-word;
+    }
+
+    .author-name { font-size: 0.9em; color: #666; margin-bottom: 10px; }
+
+    .like-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+    }
+
+    .like-button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.5em;
+        color: #FF6347;
+        transition: transform 0.1s;
+        padding: 5px 10px;
+        border-radius: 8px;
+        min-width: 44px;
+        min-height: 44px;
+        outline: none;
+    }
+
+    .like-button:hover:not(:disabled) { transform: scale(1.1); }
+    .like-button:disabled { color: #FF6347; cursor: not-allowed; opacity: 0.8; }
+    .like-count { font-weight: 700; color: #FF6347; font-size: 1.1em; }
+
+    .message {
+        text-align: center;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-weight: 600;
+        text-align: center;
+        display: none;
+    }
+    
+    /* 手機版提示訊息調整 */
+    @media (max-width: 768px) {
+        .alert {
+            padding: 12px;
+            font-size: 14px;
+        }
+    }
+    .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .alert-info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+    .admin-section {
+        display: none;
+        border-top: 2px solid #eee;
+        padding-top: 20px;
+        margin-top: 20px;
+    }
+    .admin-section.show { display: block; }
+    
+    /* 手機版管理員區域調整 */
+    @media (max-width: 768px) {
+        .admin-section {
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+    }
+
+    /* --- 畫廊頁面樣式 --- */
+    .gallery-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 15px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .folder-name {
+        color: #666;
+        font-size: 1.2em;
+        margin-top: -10px;
+        margin-bottom: 10px;
+    }
+
+    #galleryContainer {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+        #galleryContainer {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 0 5px;
+        }
+        
+        .gallery-header {
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .folder-name {
+            font-size: 1em;
+        }
+    }
+
+    .card {
+        background-color: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .image-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 75%; /* 4:3 ratio */
+        overflow: hidden;
+        background-color: #eee;
+    }
+
+    .card img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* 將 object-fit 改為 contain */
+        transition: opacity 0.3s;
+    }
+
+    .content {
+        padding: 15px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .card-title {
+        font-size: 1.1em;
+        font-weight: 700;
+        color: #333;
+        margin: 0 0 5px 0;
+        word-break: break-word;
+    }
+
+    .author-name { font-size: 0.9em; color: #666; margin-bottom: 10px; }
+
+    .like-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+    }
+
+    .like-button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.5em;
+        color: #FF6347;
+        transition: transform 0.1s;
+        padding: 5px 10px;
+        border-radius: 8px;
+        min-width: 44px;
+        min-height: 44px;
+        outline: none;
+    }
+
+    .like-button:hover:not(:disabled) { transform: scale(1.1); }
+    .like-button:disabled { color: #FF6347; cursor: not-allowed; opacity: 0.8; }
+    .like-count { font-weight: 700; color: #FF6347; font-size: 1.1em; }
+
+    .message {
+        text-align: center;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        font-size: 1.1em;
+        font-weight: 600;
+        max-width: 600px;
+        margin: 20px auto;
+    }
+    .loading-message { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .error-message { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    /* --- 公開畫廊連結樣式 --- */
+    .public-gallery-link-container {
+        text-align: center;
+        margin-top: 30px;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .public-gallery-link-container h3 {
+        color: #667eea;
+        margin-bottom: 15px;
+        font-size: 1.3em;
+    }
+
+    .public-gallery-link {
+        display: inline-block;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1.1em;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .public-gallery-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+    }
+
+    .public-gallery-link-info {
+        margin-top: 10px;
+        color: #666;
+        font-size: 0.9em;
+    }
+
+
+    /* --- 音訊播放器樣式 (新增) --- */
+    .audio-wrapper {
+        position: relative;
+        width: 100%;
+        padding: 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+    }
+
+    .audio-wrapper audio {
+        width: 100%;
+        max-width: 100%;
+        outline: none;
+        border-radius: 8px;
+    }
+
+    /* 自訂音訊播放器控制項樣式 (適用於支援的瀏覽器) */
+    .audio-wrapper audio::-webkit-media-controls-panel {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 8px;
+    }
+
+
+    /* --- 除錯面板樣式 --- */
+    .debug-panel {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.9);
+        color: #0f0;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        max-width: 400px;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 10000;
+        display: none;
+    }
+    
+    .debug-panel.show {
+        display: block;
+    }
+    
+    .debug-panel h4 {
+        color: #ff0;
+        margin: 0 0 10px 0;
+        font-size: 14px;
+    }
+    
+    .debug-panel pre {
+        margin: 5px 0;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    .debug-toggle {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #007BFF;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 50%;
+        cursor: pointer;
+        z-index: 9999;
+        font-weight: bold;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    
+    .debug-toggle:hover {
+        background: #0056b3;
+    }
+    
+    .media-error {
+        background: #ff6b6b;
+        color: white;
+        padding: 10px;
+        border-radius: 4px;
+        margin-top: 10px;
+        font-size: 12px;
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        color: #666;
+        font-size: 14px;
+        border-top: 1px solid #eee;
+        background-color: #f9f9f9;
+        width: 100%;
+        max-width: 1200px;
+    }
+      
+    .footer-credit {
+        text-align: center;
+        padding: 25px 20px;
+        background: linear-gradient(135deg, #5568d3 0%, #6b3fa0 100%);
+        color: #ffffff;
+        font-size: 14px;
+        margin-top: 40px;
+        border-top: 3px solid #4a5bb8;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+        width: 100%;
+    }
+    
+    .footer-credit p {
+        text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    
+    .footer-credit strong {
+        color: #ffffff;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    
+    @media (max-width: 768px) {
+        .footer-credit {
+            padding: 20px 15px;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+    }
+    
+    .footer-credit p {
+        margin: 5px 0;
+    }
+    
+    .footer-credit a {
+        color: #ffd700;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    
+    .footer-credit a:hover {
+        text-decoration: underline;
+    }
+    
+    .footer-credit .version {
+        font-size: 12px;
+        opacity: 0.9;
+        margin-top: 10px;
+    }
+    
+    /* 頂部標題區域 */
+    .page-header {
+        background: linear-gradient(135deg, #5568d3 0%, #6b3fa0 100%);
+        color: #ffffff;
+        text-align: center;
+        padding: 25px 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        margin-bottom: 0;
+        width: 100%;
+    }
+    
+    .page-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        line-height: 1.3;
+    }
+    
+    .page-header .subtitle {
+        margin: 0;
+        font-size: 13px;
+        color: #ffffff;
+        opacity: 1;
+        font-weight: 500;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        line-height: 1.5;
+    }
+    
+    .page-header .subtitle a {
+        color: #ffe066;
+        text-decoration: none;
+        font-weight: 700;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    
+    .page-header .subtitle a:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 20px 15px;
+        }
+        .page-header h1 {
+            font-size: 17px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+        .page-header .subtitle {
+            font-size: 12px;
+            line-height: 1.6;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+    }
+    
+    /* 調整導覽列樣式 */
+    nav {
+        margin-top: 0;
+    }
+    
+
+    /* QR Code 容器樣式 - 優化版 */
+    .qr-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease;
+        cursor: pointer;
+    }
+
+    .qr-container:hover {
+        transform: translateY(-3px);
+    }
+
+    .qr-container img {
+        width: 100%;
+        max-width: 280px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        border: 4px solid #667eea;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        background-color: #f1f3f4;
+        transition: all 0.3s ease;
+        object-fit: contain;
+    }
+
+    .qr-container:hover img {
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .qr-text {
+        margin-top: 15px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #667eea;
+        text-align: center;
+        line-height: 1.5;
+        user-select: none;
+    }
+    
+    /* 手機版 QR Code 調整 */
+    @media (max-width: 768px) {
+        .qr-container {
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .qr-container img {
+            max-width: 220px;
+            border: 3px solid #667eea;
+        }
+        
+        .qr-text {
+            font-size: 14px;
+            margin-top: 12px;
+        }
+    }
+
+    /* --- v2.1 徽章列印視窗 --- */
+    .badge-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.6);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+    }
+    .badge-modal.show { display: flex; }
+    .badge-modal-box {
+        background: #fff;
+        width: 100%;
+        max-width: 960px;
+        max-height: 92vh;
+        overflow-y: auto;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .badge-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    .badge-modal-header h3 { margin: 0; color: #667eea; font-size: 1.3em; }
+    .badge-close {
+        background: none; border: none; font-size: 26px; cursor: pointer; color: #666;
+        min-width: 44px; min-height: 44px;
+    }
+    .badge-options {
+        display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center;
+        padding: 12px; background: #f5f7ff; border-radius: 8px; margin-bottom: 10px;
+    }
+    .badge-options label { display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .badge-options input[type="range"] { width: 140px; }
+    .badge-hint { font-size: 13px; color: #666; margin: 6px 0 12px; }
+    .badge-preview {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+    .badge-item { text-align: center; font-size: 12px; color: #555; }
+    .badge-item.excluded { opacity: 0.35; }
+    .badge-canvas-wrap {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 8px;
+        /* 棋盤格：看得出圓形外是透明 */
+        background-color: #fff;
+        background-image:
+            linear-gradient(45deg, #ddd 25%, transparent 25%),
+            linear-gradient(-45deg, #ddd 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, #ddd 75%),
+            linear-gradient(-45deg, transparent 75%, #ddd 75%);
+        background-size: 16px 16px;
+        background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .badge-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    .badge-item-name {
+        margin-top: 4px; word-break: break-all;
+        display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .badge-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .badge-actions input[type="password"] { flex: 1; min-width: 180px; }
+    .badge-actions .btn { width: auto; flex: 0 0 auto; margin-top: 0; padding: 12px 24px; }
+    #badgeProgress { margin-top: 12px; }
+    #badgeProgress a { color: #0c5460; font-weight: 700; }
+
+    @media (max-width: 768px) {
+        .badge-modal { padding: 0; }
+        .badge-modal-box { max-height: 100vh; height: 100%; border-radius: 0; padding: 14px; }
+        .badge-preview { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .badge-actions .btn { width: 100%; }
+    }
+
+    /* --- v2.1 版本紀錄 --- */
+    .changelog-box summary { cursor: pointer; font-weight: 700; color: #667eea; }
+    .changelog-box ul { margin: 12px 0 0; padding-left: 20px; font-size: 14px; color: #555; }
+    .changelog-box li { margin-bottom: 8px; }
+    .changelog-box .cl-ver { font-weight: 700; color: #333; }
+
+</style>
+</head>
+<body>
+  <!-- 頂部標題區域 -->
+  <div class="page-header">
+    <h1 style="color: #ffffff;">🎨 車城國小學生作品畫廊與按讚投票系統 v2.0</h1>
+    <p class="subtitle" style="color: #ffffff;">🏫 車城國小資訊老師 @ <a href="https://www.google.com/script/start/" target="_blank" style="color: #ffe066;">Google Apps Script</a> 製作 | 支援圖片、音訊 (MP3)、視訊 (MP4) 上傳與播放</p>
+  </div>
+
+  <!-- 頂部導覽列 -->
+  <nav id="mainNav">
+      <button id="navUpload" class="active">📤 上傳檔案</button>
+      <button id="navGallery">🖼️ 作品畫廊</button>
+      <button id="navGenerateDoc" style="display:none;">📄 生成列印文件</button>
+      <button id="navGeneratePublicGallery" style="display:none;">🌐 生成公開畫廊</button>
+  </nav>
+
+  <!-- 上傳頁面視圖 -->
+  <div id="uploadView" class="view active">
+    <div class="container">
+      <h1>檔案上傳</h1>
+      
+      <div class="qr-container" id="qrContainer" title="點擊此處顯示/隱藏管理員入口">
+        <img id="qrcode" src="" alt="QR Code">
+        <p class="qr-text">掃描 QR Code 進入系統<br>或點此切換管理員功能</p>
+      </div>
+
+      <div class="admin-section">
+        <h2 class="section-title">管理員入口</h2>
+        
+        <div class="alert alert-info" style="display: block; margin-bottom: 15px;">
+          <p style="margin: 0 0 5px 0; font-size: 13px; color: #856404;">您可以透過以下步驟更換 QR Code 圖片:</p>
+          <ol style="margin: 5px 0 0 20px; padding: 0; font-size: 13px; color: #856404;">
+            <li>將您的 QR Code 圖片上傳到 Google Drive</li>
+            <li>取得該圖片的檔案 ID（在 URL 中，格式為: /d/<strong>檔案ID</strong>/view）</li>
+            <li>在 Google Sheets 的 Settings 工作表中，找到 <code>qrCodeUrl</code> 欄位</li>
+            <li>將檔案 ID 貼上到 Setting Value 欄位</li>
+            <li>重新整理頁面，圖片就會更新</li>
+          </ol>
+          <p style="margin: 10px 0 0 0; font-size: 12px; color: #856404;">
+            <strong>目前 URL:</strong> <span id="currentUrl" style="word-break: break-all;"></span>
+          </p>
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">管理員密碼:</label>
+          <input type="password" id="adminPassword" placeholder="輸入密碼以直接進入指定畫廊">
+        </div>
+        <button id="checkPasswordBtn" class="btn btn-secondary">登入檢視</button>
+        <div id="adminMessage" class="alert"></div>
+      </div>
+
+      <h2 class="section-title">上傳您的作品</h2>
+      
+      <div class="form-group">
+        <label for="userName">您的姓名:</label>
+        <input type="text" id="userName" placeholder="請輸入您的姓名">
+      </div>
+
+      <div class="form-group">
+        <label for="folderSelect">選擇目標資料夾:</label>
+        <select id="folderSelect" disabled>
+          <option value="" disabled selected>-- 載入中 --</option>
+        </select>
+        <div id="folderLoading" class="alert alert-info" style="display: block; margin-top: 10px;">正在載入資料夾列表...</div>
+        <div id="folderError" class="alert alert-error" style="display: none;"></div>
+      </div>
+
+      <div id="folderDescriptionDiv" style="display: none; margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-left: 4px solid #007BFF; border-radius: 5px;">
+        <strong>資料夾說明:</strong>
+        <p id="folderDescriptionText" style="margin: 5px 0 0 0; color: #555;"></p>
+      </div>
+
+      <div class="form-group">
+        <label for="fileDescription">作品說明 (選填):</label>
+        <textarea id="fileDescription" rows="3" placeholder="請輸入作品說明 (選填)"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="fileInput">選擇檔案 (最大 50MB):</label>
+        <p style="font-size: 12px; color: #666; margin: 5px 0;">支援格式: 圖片 (JPG, PNG, GIF)、音訊 (MP3, WAV, AAC)、視訊 (MP4, WebM)</p>
+        <input type="file" id="fileInput">
+      </div>
+
+      <button id="uploadBtn" class="btn btn-primary" disabled>上傳檔案</button>
+      <div id="uploadMessage" class="alert"></div>
+    </div>
+
+    <!-- v2.1 版本紀錄 (Changelog) -->
+    <div class="container changelog-box">
+      <details>
+        <summary>📋 版本紀錄 (Changelog)</summary>
+        <ul id="changelogList"></ul>
+      </details>
+    </div>
+  </div>
+
+  <!-- 畫廊頁面視圖 -->
+  <div id="galleryView" class="view">
+    <div class="gallery-header">
+      <h1>🖼️ 作品畫廊</h1>
+      <p class="folder-name" id="galleryFolderName">資料夾: 1.AI繪圖作品</p>
+    </div>
+
+    <div id="galleryContainer"></div>
+
+    <div id="galleryLoadingMessage" class="message loading-message" style="display:none;">載入中...</div>
+    <div id="galleryErrorMessage" class="message error-message" style="display:none;"></div>
+
+    <!-- 公開畫廊連結區域 -->
+    <div id="publicGalleryLinkContainer" class="public-gallery-link-container" style="display:none;">
+      <h3>🌐 公開畫廊</h3>
+      <a id="publicGalleryLink" href="#" target="_blank" class="public-gallery-link">開啟最新公開畫廊</a>
+      <p class="public-gallery-link-info" id="publicGalleryLinkInfo"></p>
+    </div>
+  </div>
+
+  <!-- v2.1 徽章列印視窗 -->
+  <div id="badgeModal" class="badge-modal">
+    <div class="badge-modal-box">
+      <div class="badge-modal-header">
+        <h3>🎖️ 徽章列印文件（圓形）</h3>
+        <button id="badgeCloseBtn" class="badge-close" title="關閉">✕</button>
+      </div>
+      <div class="badge-options">
+        <label><input type="checkbox" id="badgeAutoTrim" checked> 自動去除白邊（偵測作品範圍）</label>
+        <label>縮放 <input type="range" id="badgeZoom" min="80" max="140" step="1" value="100"> <span id="badgeZoomVal">100%</span></label>
+        <label><input type="checkbox" id="badgeCutLine"> 加細灰裁切線</label>
+      </div>
+      <p class="badge-hint" id="badgeInfo">載入中...</p>
+      <div id="badgePreview" class="badge-preview"></div>
+      <div class="badge-actions">
+        <input type="password" id="badgePassword" placeholder="輸入管理員密碼">
+        <button id="badgeGenerateBtn" class="btn btn-primary" disabled>生成 Google 文件</button>
+      </div>
+      <div id="badgeProgress" class="alert"></div>
+    </div>
+  </div>
+
+  <!-- QR Code 已改用預先生成的圖片，不再需要外部庫 -->
+
+  <script>
+    // =================================================================
+    // 🔧 GAS Web App 網址（部署後貼上「網頁應用程式」的 /exec 網址）
+    //    部署設定：執行身分「我」、誰可以存取「任何人」
+    // =================================================================
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyCiOrB0C5ejdXJmNDrlO5NYBVUp6peT3kvJBaZwUjPTVUsE5jZPx4Cpw0qOGJ7K1vUZA/exec';
+
+    // 本系統網址（GitHub Pages），用來製作 QR Code
+    const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
+
+    const APP_VERSION = '2.1.0';
+    const CHANGELOG = [
+        { version: '2.1.0', date: '2026-11-28', notes: '改為 GitHub Pages 前端 + GAS API 架構；列印文件改為 8cm 圓形徽章：自動去白邊、圓形外透明、A4 每頁排滿 6 枚、只保留圖片；修正公開畫廊按讚網址' },
+        { version: '2.0.2', date: '—', notes: '密碼驗證與媒體載入修正' }
+    ];
+
+    const state = {
+        currentView: 'upload',
+        lastSelectedFolder: null,
+        foldersData: [],
+        galleryFiles: [],
+        userId: null,
+        likedFiles: {}
+    };
+
+    const domElements = {
+        mainNav: document.getElementById('mainNav'),
+        navUpload: document.getElementById('navUpload'),
+        navGallery: document.getElementById('navGallery'),
+        navGenerateDoc: document.getElementById('navGenerateDoc'),
+        navGeneratePublicGallery: document.getElementById('navGeneratePublicGallery'),
+        uploadView: document.getElementById('uploadView'),
+        galleryView: document.getElementById('galleryView'),
+        qrContainer: document.getElementById('qrContainer'),
+        adminSection: document.querySelector('.admin-section'),
+        adminPasswordInput: document.getElementById('adminPassword'),
+        checkPasswordBtn: document.getElementById('checkPasswordBtn'),
+        adminMessage: document.getElementById('adminMessage'),
+        userNameInput: document.getElementById('userName'),
+        folderSelect: document.getElementById('folderSelect'),
+        folderLoading: document.getElementById('folderLoading'),
+        folderError: document.getElementById('folderError'),
+        folderDescriptionDiv: document.getElementById('folderDescriptionDiv'),
+        folderDescriptionText: document.getElementById('folderDescriptionText'),
+        fileDescription: document.getElementById('fileDescription'),
+        fileInput: document.getElementById('fileInput'),
+        uploadBtn: document.getElementById('uploadBtn'),
+        uploadMessage: document.getElementById('uploadMessage'),
+        galleryFolderName: document.getElementById('galleryFolderName'),
+        galleryContainer: document.getElementById('galleryContainer'),
+        galleryLoadingMessage: document.getElementById('galleryLoadingMessage'),
+        galleryErrorMessage: document.getElementById('galleryErrorMessage'),
+        publicGalleryLinkContainer: document.getElementById('publicGalleryLinkContainer'),
+        publicGalleryLink: document.getElementById('publicGalleryLink'),
+        publicGalleryLinkInfo: document.getElementById('publicGalleryLinkInfo')
+    };
+
+    // --- 視圖切換邏輯 ---
+    function switchView(viewName, options = {}) {
+        document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+        document.querySelectorAll('#mainNav button').forEach(btn => btn.classList.remove('active'));
+
+        if (viewName === 'upload') {
+            domElements.uploadView.classList.add('active');
+            domElements.navUpload.classList.add('active');
+            domElements.navGenerateDoc.style.display = 'none';
+            domElements.navGeneratePublicGallery.style.display = 'none';
+        } else if (viewName === 'gallery') {
+            domElements.galleryView.classList.add('active');
+            domElements.navGallery.classList.add('active');
+            domElements.navGenerateDoc.style.display = 'inline-block';
+            domElements.navGeneratePublicGallery.style.display = 'inline-block';
+            
+            if (options.folderName) {
+                state.lastSelectedFolder = options.folderName;
+                domElements.galleryFolderName.textContent = `資料夾: ${options.folderName}`;
+                loadGallery(options.folderName);
+            }
+        }
+        state.currentView = viewName;
+    }
+
+    // --- 初始化 ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // 導覽列事件
+        domElements.navUpload.addEventListener('click', () => switchView('upload'));
+        domElements.navGallery.addEventListener('click', () => {
+            if (state.lastSelectedFolder) {
+                switchView('gallery', { folderName: state.lastSelectedFolder });
+            } else {
+                alert('請先選擇一個資料夾');
+            }
+        });
+        domElements.navGenerateDoc.addEventListener('click', handleGenerateDoc);
+        domElements.navGeneratePublicGallery.addEventListener('click', handleGeneratePublicGallery);
+
+        // 上傳頁面事件
+        domElements.uploadBtn.addEventListener('click', handleFileUpload);
+        domElements.checkPasswordBtn.addEventListener('click', checkPassword);
+        [domElements.userNameInput, domElements.fileInput, domElements.folderSelect].forEach(input => {
+            input.addEventListener('input', toggleUploadButton);
+        });
+        domElements.folderSelect.addEventListener('change', handleFolderChange);
+
+        // 載入 QR Code 圖片（從 Google Drive 動態載入）
+        loadQRCode();
+
+        // QR Container 點擊事件
+        domElements.qrContainer.addEventListener('click', () => {
+            domElements.adminSection.classList.toggle('show');
+            domElements.qrContainer.title = domElements.adminSection.classList.contains('show') ? '點擊此處隱藏管理員入口' : '點擊此處顯示/隱藏管理員入口';
+        });
+        
+        // 顯示當前 URL
+        const currentUrlEl = document.getElementById('currentUrl');
+        if (currentUrlEl) {
+            currentUrlEl.textContent = PRODUCTION_URL;
+        }
+
+        // v2.1 徽章列印視窗事件
+        initBadgeModal();
+        renderChangelog();
+
+        // GAS 網址尚未設定時提示
+        if (GAS_URL.includes('請貼上')) {
+            domElements.folderLoading.style.display = 'none';
+            domElements.folderError.textContent = '⚠️ 尚未設定 GAS_URL：請在 index.html 中貼上 GAS 網頁應用程式的 /exec 網址。';
+            domElements.folderError.style.display = 'block';
+            state.userId = generateUserId();
+            return;
+        }
+
+        // 初始資料載入
+        loadFolders();
+        state.userId = generateUserId();
+    });
+
+    function renderChangelog() {
+        const list = document.getElementById('changelogList');
+        if (!list) return;
+        list.innerHTML = '';
+        CHANGELOG.forEach(item => {
+            const li = document.createElement('li');
+            const ver = document.createElement('span');
+            ver.className = 'cl-ver';
+            ver.textContent = `v${item.version}（${item.date}）`;
+            li.appendChild(ver);
+            li.appendChild(document.createTextNode('：' + item.notes));
+            list.appendChild(li);
+        });
+    }
+
+    // --- 上傳頁面功能 ---
+    
+    /**
+     * 載入 QR Code 圖片（從 Google Drive 動態載入）
+     */
+    async function loadQRCode() {
+        try {
+            const response = await runGAS('getSettings');
+            if (response.success && response.settings && response.settings.qrCodeUrl) {
+                const qrCodeUrl = response.settings.qrCodeUrl;
+                // 調用後端函數將 Drive 檔案 ID 轉換為 Base64 Data URL
+                const dataUrl = await runGAS('getImageDataUrl', qrCodeUrl);
+                if (dataUrl) {
+                    document.getElementById('qrcode').src = dataUrl;
+                } else {
+                    console.warn('QR Code 圖片載入失敗');
+                }
+            } else {
+                console.warn('無法獲取 QR Code 設定');
+            }
+        } catch (error) {
+            console.error('loadQRCode 錯誤:', error);
+        }
+    }
+    
+    async function loadFolders() {
+        try {
+            const response = await runGAS('getDriveFolders');
+            if (response.success) {
+                state.foldersData = response.folders;
+                renderFolders(response.folders);
+            } else {
+                onFolderLoadFailure({ message: response.message });
+            }
+        } catch (error) {
+            onFolderLoadFailure(error);
+        }
+    }
+
+    function renderFolders(folders) {
+        domElements.folderLoading.style.display = 'none';
+        domElements.folderSelect.innerHTML = '<option value="" disabled selected>-- 請選擇目標資料夾 --</option>';
+        folders.forEach(folder => {
+            const option = document.createElement('option');
+            option.value = folder.name;
+            option.textContent = folder.name;
+            domElements.folderSelect.appendChild(option);
+        });
+        domElements.folderSelect.disabled = false;
+    }
+
+    function onFolderLoadFailure(error) {
+        domElements.folderLoading.style.display = 'none';
+        domElements.folderError.textContent = `載入資料夾列表時發生錯誤: ${error.message}`;
+        domElements.folderError.style.display = 'block';
+    }
+
+    function handleFolderChange() {
+        const selectedFolderName = domElements.folderSelect.value;
+        state.lastSelectedFolder = selectedFolderName;
+        const selectedFolder = state.foldersData.find(f => f.name === selectedFolderName);
+        
+        if (selectedFolder && selectedFolder.description && selectedFolder.description.trim()) {
+            domElements.folderDescriptionText.textContent = selectedFolder.description;
+            domElements.folderDescriptionDiv.style.display = 'block';
+        } else {
+            domElements.folderDescriptionDiv.style.display = 'none';
+        }
+        toggleUploadButton();
+    }
+
+    function toggleUploadButton() {
+        domElements.uploadBtn.disabled = !(domElements.userNameInput.value.trim() && domElements.folderSelect.value && domElements.fileInput.files.length > 0);
+    }
+
+    function handleFileUpload() {
+        const file = domElements.fileInput.files[0];
+        const userName = domElements.userNameInput.value.trim();
+        const selectedFolder = domElements.folderSelect.value;
+        const description = domElements.fileDescription.value.trim();
+
+        if (!file || !userName || !selectedFolder) {
+            showMessage(domElements.uploadMessage, '請填寫所有欄位並選擇檔案。', false);
+            return;
+        }
+        
+        if (file.size > 50 * 1024 * 1024) {
+            showMessage(domElements.uploadMessage, '檔案大小不能超過 50MB。', false);
+            return;
+        }
+
+        domElements.uploadBtn.disabled = true;
+        domElements.uploadBtn.textContent = '上傳中...';
+        showMessage(domElements.uploadMessage, '檔案正在上傳,請稍候...', true, 'info');
+
+        if (file.type.startsWith('image/')) {
+            compressImage(file, (compressedFile) => uploadFile(compressedFile, selectedFolder, userName, description));
+        } else {
+            uploadFile(file, selectedFolder, userName, description);
+        }
+    }
+
+    function compressImage(file, callback) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 1920, MAX_HEIGHT = 1920;
+                let { width, height } = img;
+                if (width > height) {
+                    if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                } else {
+                    if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
+                }
+                canvas.width = width; canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                canvas.toBlob((blob) => {
+                    callback(new File([blob], file.name, { type: file.type, lastModified: Date.now() }));
+                }, file.type, 0.8);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function uploadFile(file, selectedFolder, userName, description) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            try {
+                const base64Data = e.target.result.split(',')[1];
+                const fileData = { fileInfo: { name: file.name, mimeType: file.type, data: base64Data }, selectedFolder, userName, description };
+                const response = await runGAS('uploadFileToDrive', fileData);
+                onUploadSuccess(response);
+            } catch (error) {
+                onUploadFailure(error);
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function onUploadSuccess(response) {
+        if (response.success) {
+            showMessage(domElements.uploadMessage, `✅ 檔案上傳成功!`, true);
+            resetUploadForm();
+            setTimeout(() => {
+                switchView('gallery', { folderName: response.folderName });
+            }, 1500);
+        } else {
+            onUploadFailure(new Error(response.message));
+        }
+    }
+
+    function onUploadFailure(error) {
+        showMessage(domElements.uploadMessage, `❌ 上傳失敗: ${error.message}`, false);
+        resetUploadForm();
+    }
+
+    function resetUploadForm() {
+        domElements.uploadBtn.disabled = false;
+        domElements.uploadBtn.textContent = '上傳檔案';
+        domElements.fileInput.value = '';
+        domElements.fileDescription.value = ''; // 清空作品說明
+        toggleUploadButton();
+    }
+
+    async function checkPassword() {
+        const password = domElements.adminPasswordInput.value;
+        if (!password) { showMessage(domElements.adminMessage, '請輸入密碼', false); return; }
+        try {
+            const response = await runGAS('checkAdminPassword', password);
+            if (response.success) {
+                showMessage(domElements.adminMessage, '密碼正確,正在開啟試算表...', true);
+                window.open(response.spreadsheetUrl, '_blank');
+                setTimeout(() => {
+                    domElements.adminMessage.style.display = 'none';
+                    domElements.adminPasswordInput.value = '';
+                }, 2000);
+            } else {
+                showMessage(domElements.adminMessage, response.message, false);
+            }
+        } catch (error) {
+            showMessage(domElements.adminMessage, `驗證失敗: ${error.message}`, false);
+        }
+    }
+
+    // --- 畫廊頁面功能 ---
+    async function loadGallery(folderName) {
+        domElements.galleryLoadingMessage.style.display = 'block';
+        domElements.galleryErrorMessage.style.display = 'none';
+        domElements.galleryContainer.innerHTML = '';
+        domElements.publicGalleryLinkContainer.style.display = 'none';
+        
+        try {
+            const response = await runGAS('getFileGalleryData', folderName);
+            if (response.success) {
+                state.galleryFiles = response.files || [];
+                await renderGallery(response.files, folderName);
+                // 載入最新公開畫廊連結
+                await loadLatestPublicGalleryLink(folderName);
+            } else {
+                onGalleryFailure({ message: response.message });
+            }
+        } catch (error) {
+            onGalleryFailure(error);
+        }
+    }
+
+    async function loadLatestPublicGalleryLink(folderName) {
+        try {
+            const response = await runGAS('getLatestPublicGalleryUrl', folderName);
+            if (response.success && response.url) {
+                domElements.publicGalleryLink.href = response.url;
+                domElements.publicGalleryLinkInfo.textContent = `生成時間: ${response.createdDate || '未知'}`;
+                domElements.publicGalleryLinkContainer.style.display = 'block';
+            }
+        } catch (error) {
+            console.log('無法載入公開畫廊連結:', error);
+        }
+    }
+
+    async function renderGallery(files, folderName) {
+        domElements.galleryLoadingMessage.style.display = 'none';
+        const container = domElements.galleryContainer;
+        if (files.length === 0) {
+            onGalleryFailure({ message: '此資料夾中目前沒有作品。' });
+            return;
+        }
+        
+        // 使用 Promise.all 來並行載入所有音檔
+        await Promise.all(files.map(async (file) => {
+            const isLiked = state.likedFiles[file.id];
+            let mediaContent = '';
+            
+            if (file.mimeType.startsWith('image/')) {
+                mediaContent = `<div class="image-wrapper"><img src="${file.imageUrl}" alt="${file.name}" loading="lazy"></div>`;
+            } else if (file.mimeType.startsWith('audio/')) {
+                // 直接載入音檔的 Base64 資料
+                try {
+                    const response = await runGAS('getMediaAsBase64', file.id);
+                    if (response.success) {
+                        mediaContent = `<div class="audio-wrapper"><audio controls preload="metadata" src="${response.dataUrl}"></audio></div>`;
+                    } else {
+                        mediaContent = `<div class="audio-wrapper"><div style="padding: 20px; text-align: center; color: #666;">音檔載入失敗</div></div>`;
+                    }
+                } catch (error) {
+                    console.error('載入音檔失敗:', error);
+                    mediaContent = `<div class="audio-wrapper"><div style="padding: 20px; text-align: center; color: #666;">音檔載入錯誤</div></div>`;
+                }
+            } else if (file.mimeType.startsWith('video/')) {
+                mediaContent = `<div class="image-wrapper"><video controls data-file-id="${file.id}" class="media-player" style="width: 100%; height: 100%; object-fit: contain;" src=""></video></div>`;
+            } else {
+                // 預設圖示
+                mediaContent = `<div class="image-wrapper" style="display: flex; align-items: center; justify-content: center; font-size: 3em; color: #667eea;">📁</div>`;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                ${mediaContent}
+                <div class="content">
+                    <div>
+                        <h3 class="card-title">${file.name}</h3>
+                        <p class="author-name">${file.authorName}</p>
+                        <p class="file-description" style="font-size: 0.9em; color: #444; margin-top: 5px;">${file.description || '無作品說明'}</p>
+                    </div>
+                    <div class="like-section">
+                        <span class="like-count" id="count-${file.id}">${file.likes} 票</span>
+                        <button class="like-button" data-file-id="${file.id}" ${isLiked ? 'disabled' : ''} title="${isLiked ? '您已投過票' : '點擊按讚'}">
+                            ${isLiked ? '❤️' : '🤍'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // 綁定按讚事件
+            const likeButton = card.querySelector('.like-button');
+            if (likeButton) {
+                likeButton.addEventListener('click', () => handleLike(file.id, likeButton));
+            }
+            
+            // 綁定視訊媒體載入事件（只針對視訊，音檔已經直接載入）
+            const mediaPlayer = card.querySelector('.media-player');
+            if (mediaPlayer && file.mimeType.startsWith('video/')) {
+                mediaPlayer.addEventListener('play', () => loadMediaData(mediaPlayer, file.id));
+            }
+
+            container.appendChild(card);
+        }));
+    }
+
+    function onGalleryFailure(error) {
+        domElements.galleryLoadingMessage.style.display = 'none';
+        domElements.galleryErrorMessage.textContent = `載入畫廊時發生錯誤: ${error.message}`;
+        domElements.galleryErrorMessage.style.display = 'block';
+    }
+
+    async function handleLike(fileId, button) {
+        if (button.disabled) return;
+
+        button.disabled = true;
+        button.textContent = '❤️';
+        button.title = '您已投過票';
+        state.likedFiles[fileId] = true;
+
+        const countElement = document.getElementById('count-' + fileId);
+        if (countElement) {
+            const currentText = countElement.textContent;
+            const currentCount = parseInt(currentText.split(' ')[0]);
+            countElement.textContent = (currentCount + 1) + ' 票';
+        }
+
+        try {
+            const response = await runGAS('logLike', fileId, state.userId);
+            if (!response.success) {
+                // 即使伺服器端失敗，本地狀態也保持已按讚，防止重複點擊
+                console.error('按讚記錄失敗:', response.message);
+            }
+        } catch (error) {
+            console.error('按讚記錄錯誤:', error);
+        }
+    }
+
+    // =================================================================
+    // --- v2.1 徽章列印（圓形、透明背景、版面最大化、只留圖片） ---
+    // =================================================================
+    const BADGE_PX = 945;   // 8 cm @ 300 dpi
+    const badge = { items: [], loading: false };
+
+    function badgeEl(id) { return document.getElementById(id); }
+
+    function initBadgeModal() {
+        badgeEl('badgeCloseBtn').addEventListener('click', closeBadgeModal);
+        badgeEl('badgeModal').addEventListener('click', (e) => {
+            if (e.target.id === 'badgeModal') closeBadgeModal();
+        });
+        badgeEl('badgeAutoTrim').addEventListener('change', refreshBadgePreviews);
+        badgeEl('badgeCutLine').addEventListener('change', refreshBadgePreviews);
+        badgeEl('badgeZoom').addEventListener('input', () => {
+            badgeEl('badgeZoomVal').textContent = badgeEl('badgeZoom').value + '%';
+            refreshBadgePreviews();
+        });
+        badgeEl('badgeGenerateBtn').addEventListener('click', generateBadgeDoc);
+    }
+
+    function closeBadgeModal() {
+        badgeEl('badgeModal').classList.remove('show');
+    }
+
+    function getBadgeOptions() {
+        return {
+            autoTrim: badgeEl('badgeAutoTrim').checked,
+            cutLine: badgeEl('badgeCutLine').checked,
+            zoom: Number(badgeEl('badgeZoom').value) || 100
+        };
+    }
+
+    // 點「📄 生成列印文件」→ 開啟預覽視窗
+    async function handleGenerateDoc() {
+        if (!state.lastSelectedFolder) {
+            alert('請先選擇一個資料夾');
+            return;
+        }
+        const imageFiles = (state.galleryFiles || []).filter(f => f.mimeType && f.mimeType.startsWith('image/'));
+        if (imageFiles.length === 0) {
+            alert('此資料夾中沒有圖片檔案。');
+            return;
+        }
+
+        const progress = badgeEl('badgeProgress');
+        progress.style.display = 'none';
+        badgeEl('badgeModal').classList.add('show');
+
+        badge.items = imageFiles.map(f => ({ file: f, img: null, analysis: null, include: true, error: null, canvas: null }));
+        renderBadgeGrid();
+        await loadBadgeImages();
+    }
+
+    function renderBadgeGrid() {
+        const grid = badgeEl('badgePreview');
+        grid.innerHTML = '';
+        badge.items.forEach((item) => {
+            const box = document.createElement('div');
+            box.className = 'badge-item';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'badge-canvas-wrap';
+            const canvas = document.createElement('canvas');
+            canvas.width = 260; canvas.height = 260;
+            wrap.appendChild(canvas);
+            item.canvas = canvas;
+
+            const nameRow = document.createElement('label');
+            nameRow.className = 'badge-item-name';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = item.include;
+            cb.addEventListener('change', () => {
+                item.include = cb.checked;
+                box.classList.toggle('excluded', !cb.checked);
+                updateBadgeInfo();
+            });
+            const span = document.createElement('span');
+            span.textContent = item.file.authorName || item.file.name;
+            nameRow.appendChild(cb);
+            nameRow.appendChild(span);
+
+            box.appendChild(wrap);
+            box.appendChild(nameRow);
+            grid.appendChild(box);
+        });
+    }
+
+    async function loadBadgeImages() {
+        badge.loading = true;
+        badgeEl('badgeGenerateBtn').disabled = true;
+        let done = 0;
+        updateBadgeInfo(0);
+
+        const queue = badge.items.slice();
+        const worker = async () => {
+            while (queue.length) {
+                const item = queue.shift();
+                try {
+                    const res = await runGAS('getMediaAsBase64', item.file.id);
+                    if (!res || !res.success) throw new Error(res ? res.message : '無回應');
+                    item.img = await loadImageFromSrc(res.dataUrl);
+                    item.analysis = analyzeBadgeImage(item.img);
+                    drawBadgePreview(item);
+                } catch (err) {
+                    item.error = err.message;
+                    item.include = false;
+                    const ctx = item.canvas.getContext('2d');
+                    ctx.fillStyle = '#c00'; ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('載入失敗', 130, 135);
+                }
+                done++;
+                updateBadgeInfo(done);
+            }
+        };
+        await Promise.all([worker(), worker(), worker()]);   // 同時 3 張
+        badge.loading = false;
+        updateBadgeInfo();
+        badgeEl('badgeGenerateBtn').disabled = false;
+    }
+
+    function updateBadgeInfo(loaded) {
+        const total = badge.items.length;
+        const selected = badge.items.filter(i => i.include && i.img).length;
+        const pages = Math.ceil(selected / 6);
+        badgeEl('badgeInfo').textContent = badge.loading
+            ? `圖片載入中 ${loaded || 0} / ${total}...`
+            : `已選 ${selected} / ${total} 張｜A4 每頁 6 枚（2 欄 × 3 列），約 ${pages} 頁｜棋盤格代表透明。若作品邊緣仍有白圈，可把縮放調大到 102–110%。`;
+    }
+
+    function refreshBadgePreviews() {
+        badge.items.forEach(item => { if (item.img) drawBadgePreview(item); });
+    }
+
+    function drawBadgePreview(item) {
+        const ctx = item.canvas.getContext('2d');
+        ctx.clearRect(0, 0, item.canvas.width, item.canvas.height);
+        const rendered = renderBadgeCanvas(item, getBadgeOptions(), item.canvas.width);
+        ctx.drawImage(rendered, 0, 0);
+    }
+
+    function loadImageFromSrc(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('圖片解碼失敗'));
+            img.src = src;
+        });
+    }
+
+    /**
+     * 分析圖片：用四角取背景色，找出「作品本體」的範圍
+     * （以每欄/每列前景像素數過濾雜點，例如背景上的小星星）
+     */
+    function analyzeBadgeImage(img) {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        const S = 240;
+        const scale = S / Math.max(W, H);
+        const w = Math.max(1, Math.round(W * scale)), h = Math.max(1, Math.round(H * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const d = ctx.getImageData(0, 0, w, h).data;
+
+        const at = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
+        const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+        const bg = [0, 1, 2, 3].map(k => corners.reduce((s, p) => s + p[k], 0) / 4);
+        const bgTransparent = bg[3] < 40;
+        const TH = 40;
+
+        const colCnt = new Array(w).fill(0), rowCnt = new Array(h).fill(0);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+                let fg;
+                if (bgTransparent) {
+                    fg = d[i + 3] > 40;
+                } else {
+                    fg = d[i + 3] > 40 && Math.max(
+                        Math.abs(d[i] - bg[0]), Math.abs(d[i + 1] - bg[1]), Math.abs(d[i + 2] - bg[2])
+                    ) > TH;
+                }
+                if (fg) { colCnt[x]++; rowCnt[y]++; }
+            }
+        }
+        const colTh = Math.max(2, h * 0.03), rowTh = Math.max(2, w * 0.03);
+        let minX = colCnt.findIndex(v => v >= colTh);
+        let maxX = w - 1 - colCnt.slice().reverse().findIndex(v => v >= colTh);
+        let minY = rowCnt.findIndex(v => v >= rowTh);
+        let maxY = h - 1 - rowCnt.slice().reverse().findIndex(v => v >= rowTh);
+
+        const fill = bgTransparent ? '#ffffff' : `rgb(${Math.round(bg[0])},${Math.round(bg[1])},${Math.round(bg[2])})`;
+        if (minX < 0 || minY < 0 || maxX <= minX || maxY <= minY) return { box: null, fill };
+
+        const bw = (maxX - minX + 1), bh = (maxY - minY + 1);
+        if (bw * bh < w * h * 0.05) return { box: null, fill };   // 偵測結果太小，視為失敗
+
+        return {
+            box: { x: minX / scale, y: minY / scale, w: bw / scale, h: bh / scale },
+            fill
+        };
+    }
+
+    /**
+     * 輸出圓形徽章 Canvas：圓內 = 作品（置中），圓外 = 透明
+     */
+    function renderBadgeCanvas(item, opts, size) {
+        const img = item.img;
+        const W = img.naturalWidth, H = img.naturalHeight;
+        let cx, cy, side;
+        if (opts.autoTrim && item.analysis && item.analysis.box) {
+            const b = item.analysis.box;
+            cx = b.x + b.w / 2; cy = b.y + b.h / 2;
+            side = Math.max(b.w, b.h);            // 整個作品都放進圓內
+        } else {
+            cx = W / 2; cy = H / 2;
+            side = Math.min(W, H);                // 置中裁成正方形
+        }
+        side = side / (opts.zoom / 100);
+        const k = size / side;
+
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        // 圓內若有超出原圖的區域，用原圖背景色補滿
+        ctx.fillStyle = (item.analysis && item.analysis.fill) || '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, (size / 2) - cx * k, (size / 2) - cy * k, W * k, H * k);
+        ctx.restore();
+
+        if (opts.cutLine) {
+            const lw = Math.max(1, size / 400);
+            ctx.strokeStyle = '#aaaaaa';
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size / 2 - lw / 2, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        return c;
+    }
+
+    // 生成 Google 文件：建立 → 每頁一批上傳圓形 PNG → 完成
+    async function generateBadgeDoc() {
+        const password = badgeEl('badgePassword').value.trim();
+        const progress = badgeEl('badgeProgress');
+        const btn = badgeEl('badgeGenerateBtn');
+        const showProgress = (html, type) => {
+            progress.className = 'alert alert-' + (type || 'info');
+            progress.innerHTML = html;
+            progress.style.display = 'block';
+        };
+
+        if (!password) { showProgress('請輸入管理員密碼。', 'error'); return; }
+        const selected = badge.items.filter(i => i.include && i.img);
+        if (selected.length === 0) { showProgress('請至少勾選一張圖片。', 'error'); return; }
+
+        const opts = getBadgeOptions();
+        btn.disabled = true;
+        domElements.navGenerateDoc.disabled = true;
+
+        try {
+            showProgress('建立 Google 文件中...');
+            const start = await runGAS('printBadgeStart', state.lastSelectedFolder, password);
+            if (!start.success) throw new Error(start.message);
+
+            const layout = start.layout;
+            const perBatch = layout.perPage;   // 一次送一頁的量
+            for (let i = 0; i < selected.length; i += perBatch) {
+                const batch = selected.slice(i, i + perBatch);
+                showProgress(`裁切並上傳第 ${i + 1}–${i + batch.length} 張（共 ${selected.length} 張）...`);
+                const images = batch.map(item =>
+                    renderBadgeCanvas(item, opts, BADGE_PX).toDataURL('image/png').split(',')[1]
+                );
+                const res = await runGAS('printBadgeAppend', start.docId, password, images, layout.diameterCm);
+                if (!res.success) throw new Error(res.message);
+            }
+
+            showProgress('整理文件中...');
+            const fin = await runGAS('printBadgeFinish', start.docId, state.lastSelectedFolder, password);
+            if (!fin.success) throw new Error(fin.message);
+
+            showProgress(
+                `✅ 完成！共 ${selected.length} 枚 ${layout.diameterCm}cm 圓形徽章（每頁 ${layout.perPage} 枚）。<br>` +
+                `<a href="${fin.url}" target="_blank" rel="noopener">📄 開啟「${fin.docTitle}」</a>` +
+                `<br><small>列印時請選「實際大小 / 100%」，不要選「符合頁面」。</small>`,
+                'success'
+            );
+        } catch (error) {
+            showProgress('❌ 生成失敗：' + error.message, 'error');
+        } finally {
+            btn.disabled = false;
+            domElements.navGenerateDoc.disabled = false;
+        }
+    }
+
+    // --- 公開畫廊生成功能 ---
+    async function handleGeneratePublicGallery() {
+        if (!state.lastSelectedFolder) {
+            alert('請先選擇一個資料夾');
+            return;
+        }
+        
+        // 提示輸入密碼
+        const password = prompt("請輸入管理員密碼以生成公開畫廊:");
+        if (!password) {
+            return; // 使用者取消
+        }
+        
+        domElements.navGeneratePublicGallery.disabled = true;
+        domElements.navGeneratePublicGallery.textContent = '生成中...';
+        
+        try {
+            // 傳遞密碼給後端
+            const response = await runGAS('generatePublicGallery', state.lastSelectedFolder, password);
+            if (response.success) {
+                alert(`✅ 公開畫廊生成成功！\n請點擊「開啟最新公開畫廊」按鈕查看。`);
+                // 重新載入公開畫廊連結
+                await loadLatestPublicGalleryLink(state.lastSelectedFolder);
+            } else {
+                alert(`❌ 公開畫廊生成失敗: ${response.message}`);
+            }
+        } catch (error) {
+            alert(`❌ 公開畫廊生成錯誤: ${error.message}`);
+        } finally {
+            domElements.navGeneratePublicGallery.disabled = false;
+            domElements.navGeneratePublicGallery.textContent = '🌐 生成公開畫廊';
+        }
+    }
+
+    // --- 輔助函數 ---
+    
+    /**
+     * 非同步載入媒體 Base64 資料
+     */
+    async function loadMediaData(mediaElement, fileId) {
+        // 檢查是否已經載入過
+        if (mediaElement.src && mediaElement.src.startsWith('data:')) {
+            return;
+        }
+        
+        // 暫停播放，防止重複觸發
+        mediaElement.pause();
+        
+        // 顯示載入中訊息
+        const card = mediaElement.closest('.card');
+        const imageWrapper = card.querySelector('.image-wrapper');
+        
+        let loadingMessage = imageWrapper.querySelector('.loading-message');
+        if (!loadingMessage) {
+            loadingMessage = document.createElement('div');
+            loadingMessage.className = 'message loading-message';
+            loadingMessage.textContent = '媒體載入中...';
+            imageWrapper.appendChild(loadingMessage);
+        }
+
+        try {
+            const response = await runGAS('getMediaAsBase64', fileId);
+            if (response.success) {
+                mediaElement.src = response.dataUrl;
+                mediaElement.load(); // 重新載入媒體
+            } else {
+                console.error('載入媒體失敗:', response.message);
+                alert('載入媒體失敗: ' + response.message);
+            }
+        } catch (error) {
+            console.error('載入媒體錯誤:', error);
+            alert('載入媒體錯誤: ' + error.message);
+        } finally {
+            // 移除載入中訊息
+            const card = mediaElement.closest('.card');
+            const imageWrapper = card.querySelector('.image-wrapper');
+            const loadingMessage = imageWrapper.querySelector('.loading-message');
+            if (loadingMessage) {
+                loadingMessage.remove();
+            }
+        }
+    }
+    
+    // =================================================================
+    // GAS API 層（取代 google.script.run）
+    //   GET 讀取 → JSONP（不觸發 CORS）
+    //   POST 寫入/大檔/密碼 → fetch + text/plain（不觸發預檢）
+    // =================================================================
+    const GET_ACTIONS = ['getSettings', 'getDriveFolders', 'getFileGalleryData', 'getLatestPublicGalleryUrl', 'logLike'];
+    const ARG_NAMES = {
+        getFileGalleryData: ['folderName'],
+        getLatestPublicGalleryUrl: ['folderName'],
+        logLike: ['fileId', 'userId'],
+        getImageDataUrl: ['fileId'],
+        getMediaAsBase64: ['fileId'],
+        checkAdminPassword: ['password'],
+        uploadFileToDrive: ['fileData'],
+        generatePublicGallery: ['folderName', 'password'],
+        printBadgeStart: ['folderName', 'password'],
+        printBadgeAppend: ['docId', 'password', 'images', 'diameterCm'],
+        printBadgeFinish: ['docId', 'folderName', 'password']
+    };
+
+    function gasJsonp(action, params = {}) {
+        return new Promise((resolve, reject) => {
+            const cb = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+            const qs = new URLSearchParams({ ...params, action, callback: cb, _: Date.now() });
+            const script = document.createElement('script');
+            const timer = setTimeout(() => { cleanup(); reject(new Error('[GAS JSONP] 連線逾時')); }, 60000);
+            function cleanup() {
+                clearTimeout(timer);
+                delete window[cb];
+                script.remove();
+            }
+            window[cb] = (data) => { cleanup(); resolve(data); };
+            script.onerror = () => {
+                cleanup();
+                reject(new Error('[GAS JSONP] script 載入失敗（請確認 GAS 部署權限為「任何人」）'));
+            };
+            script.src = GAS_URL + '?' + qs.toString();
+            document.body.appendChild(script);
+        });
+    }
+
+    async function gasPost(action, data = {}) {
+        const res = await fetch(GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, ...data })
+        });
+        if (!res.ok) throw new Error('[GAS POST] HTTP ' + res.status);
+        return res.json();
+    }
+
+    /**
+     * 與舊版相同的呼叫方式：runGAS('函數名稱', 參數1, 參數2...)
+     */
+    function runGAS(functionName, ...args) {
+        const names = ARG_NAMES[functionName] || [];
+        const params = {};
+        names.forEach((n, i) => { if (args[i] !== undefined) params[n] = args[i]; });
+        return GET_ACTIONS.includes(functionName)
+            ? gasJsonp(functionName, params)
+            : gasPost(functionName, params);
+    }
+
+    /**
+     * 顯示訊息
+     */
+    function showMessage(element, message, isSuccess, type = 'success') {
+        element.textContent = message;
+        element.className = `alert alert-${isSuccess ? 'success' : 'error'}`;
+        if (type === 'info') {
+            element.className = 'alert alert-info';
+        }
+        element.style.display = 'block';
+        
+        // 成功訊息自動消失
+        if (isSuccess) {
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+    }
+
+    /**
+     * 生成唯一使用者 ID
+     */
+    function generateUserId() {
+        let id = localStorage.getItem('appUserId');
+        if (!id) {
+            id = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('appUserId', id);
+        }
+        return id;
+    }
+  </script>
+  
+  <!-- 腳註 -->
+  <div class="footer-credit">
+    <p>
+      <strong>車城國小學生作品畫廊與按讚投票系統 v2.0</strong> | 
+      <a href="https://www.google.com/script/start/" target="_blank">Google Apps Script</a> 製作
+    </p>
+    <p class="version">
+      程式碼版本: 2.1.0 (GitHub Pages 版＋8cm 圓形徽章列印)
+    </p>
+  </div>
+</body>
+</html>
