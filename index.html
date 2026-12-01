@@ -1111,8 +1111,9 @@
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.1.0';
+    const APP_VERSION = '2.1.1';
     const CHANGELOG = [
+        { version: '2.1.1', date: '2026-12-01', notes: '作品畫廊改為最新上傳排最上面（依上傳時間由新到舊），並修正卡片順序因音檔載入快慢而亂跳的問題' },
         { version: '2.1.0', date: '2026-11-28', notes: '改為 GitHub Pages 前端 + GAS API 架構；列印文件改為 8cm 圓形徽章：自動去白邊、圓形外透明、A4 每頁排滿 6 枚、只保留圖片；修正公開畫廊按讚網址' },
         { version: '2.0.2', date: '—', notes: '密碼驗證與媒體載入修正' }
     ];
@@ -1482,8 +1483,19 @@
             return;
         }
         
+        // 最新上傳排最上面（v2.1.1）
+        files = sortFilesNewestFirst(files);
+
+        // 先依排序建立佔位，再並行載入，確保畫面順序不因音檔載入快慢而打亂
+        const slots = files.map(() => {
+            const slot = document.createElement('div');
+            slot.style.display = 'contents';
+            container.appendChild(slot);
+            return slot;
+        });
+
         // 使用 Promise.all 來並行載入所有音檔
-        await Promise.all(files.map(async (file) => {
+        await Promise.all(files.map(async (file, index) => {
             const isLiked = state.likedFiles[file.id];
             let mediaContent = '';
             
@@ -1540,8 +1552,29 @@
                 mediaPlayer.addEventListener('play', () => loadMediaData(mediaPlayer, file.id));
             }
 
-            container.appendChild(card);
+            slots[index].replaceWith(card);
         }));
+    }
+
+    // 取得作品上傳時間（毫秒）：優先用後端回傳的時間欄位，否則從檔名「_YYYYMMDD」解析
+    function getFileTimestamp(file) {
+        const t = file.createdTime || file.dateCreated || file.createdDate || file.uploadTime || file.timestamp;
+        if (t) {
+            const ms = typeof t === 'number' ? t : Date.parse(t);
+            if (!isNaN(ms)) return ms;
+        }
+        const m = String(file.name || '').match(/_(\d{4})(\d{2})(\d{2})(?:[_-]?(\d{2})(\d{2})(\d{2})?)?(?:\.[^.]+)?$/);
+        if (m) {
+            return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+        }
+        return 0;
+    }
+
+    function sortFilesNewestFirst(files) {
+        return files
+            .map((file, i) => ({ file, i, ts: getFileTimestamp(file) }))
+            .sort((a, b) => (b.ts - a.ts) || (a.i - b.i))
+            .map(x => x.file);
     }
 
     function onGalleryFailure(error) {
