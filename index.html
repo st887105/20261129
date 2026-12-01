@@ -1111,8 +1111,9 @@
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.1.1';
+    const APP_VERSION = '2.2.0';
     const CHANGELOG = [
+        { version: '2.2.0', date: '2026-12-01', notes: '上傳圖片依試算表「列印圖片寬度/高度」自動縮圖（300dpi）、畫廊照該比例顯示；新增試算表勾選允許上傳格式，格式不符無法上傳' },
         { version: '2.1.1', date: '2026-12-01', notes: '作品畫廊改為最新上傳排最上面（依上傳時間由新到舊），並修正卡片順序因音檔載入快慢而亂跳的問題' },
         { version: '2.1.0', date: '2026-11-28', notes: '改為 GitHub Pages 前端 + GAS API 架構；列印文件改為 8cm 圓形徽章：自動去白邊、圓形外透明、A4 每頁排滿 6 枚、只保留圖片；修正公開畫廊按讚網址' },
         { version: '2.0.2', date: '—', notes: '密碼驗證與媒體載入修正' }
@@ -1205,6 +1206,7 @@
             input.addEventListener('input', toggleUploadButton);
         });
         domElements.folderSelect.addEventListener('change', handleFolderChange);
+        domElements.fileInput.addEventListener('change', handleFileInputCheck);
 
         // 載入 QR Code 圖片（從 Google Drive 動態載入）
         loadQRCode();
@@ -1322,6 +1324,7 @@
         } else {
             domElements.folderDescriptionDiv.style.display = 'none';
         }
+        applyFolderUploadRules(selectedFolder);
         toggleUploadButton();
     }
 
@@ -1340,6 +1343,13 @@
             return;
         }
         
+        const folderInfo = getSelectedFolderInfo();
+        const typeCheck = checkFileAllowed(file, folderInfo);
+        if (!typeCheck.ok) {
+            showMessage(domElements.uploadMessage, typeCheck.message, false);
+            return;
+        }
+
         if (file.size > 50 * 1024 * 1024) {
             showMessage(domElements.uploadMessage, '檔案大小不能超過 50MB。', false);
             return;
@@ -1349,26 +1359,93 @@
         domElements.uploadBtn.textContent = '上傳中...';
         showMessage(domElements.uploadMessage, '檔案正在上傳,請稍候...', true, 'info');
 
-        if (file.type.startsWith('image/')) {
-            compressImage(file, (compressedFile) => uploadFile(compressedFile, selectedFolder, userName, description));
+        if (file.type.startsWith('image/') && file.type !== 'image/gif') {
+            compressImage(file, folderInfo, (compressedFile) => uploadFile(compressedFile, selectedFolder, userName, description));
         } else {
             uploadFile(file, selectedFolder, userName, description);
         }
     }
 
-    function compressImage(file, callback) {
+    // =================================================================
+    // --- v2.2 依試算表設定：上傳尺寸、允許格式、畫廊比例 ---
+    // =================================================================
+    const UPLOAD_DPI = 300;
+
+    function getSelectedFolderInfo() {
+        return state.foldersData.find(f => f.name === domElements.folderSelect.value) || null;
+    }
+
+    function getFolderSizeCm(folderInfo) {
+        const w = Number(folderInfo && folderInfo.imageWidthCm) || 8;
+        const h = Number(folderInfo && folderInfo.imageHeightCm) || 8;
+        return { w, h };
+    }
+
+    function getFolderSizePx(folderInfo) {
+        const cm = getFolderSizeCm(folderInfo);
+        return { w: Math.round(cm.w / 2.54 * UPLOAD_DPI), h: Math.round(cm.h / 2.54 * UPLOAD_DPI) };
+    }
+
+    function getFileExt(name) {
+        const parts = String(name || '').split('.');
+        return parts.length > 1 ? parts.pop().toLowerCase() : '';
+    }
+
+    function checkFileAllowed(file, folderInfo) {
+        const formats = (folderInfo && folderInfo.allowedFormats) || [];
+        if (!file || formats.length === 0) return { ok: true };
+        const ext = getFileExt(file.name);
+        const ok = formats.some(f => (f.exts || []).includes(ext));
+        return ok ? { ok: true } : {
+            ok: false,
+            message: `❌ 檔案格式不符！此資料夾只接受：${formats.map(f => f.label).join('、')}`
+        };
+    }
+
+    function applyFolderUploadRules(folderInfo) {
+        const formats = (folderInfo && folderInfo.allowedFormats) || [];
+        domElements.fileInput.accept = formats.length
+            ? formats.flatMap(f => f.exts).map(e => '.' + e).join(',')
+            : '';
+        let hint = document.getElementById('uploadRuleHint');
+        if (!hint) {
+            hint = document.createElement('p');
+            hint.id = 'uploadRuleHint';
+            hint.style.cssText = 'font-size:0.9em;color:#555;margin:6px 0 0;';
+            domElements.fileInput.insertAdjacentElement('afterend', hint);
+        }
+        if (!folderInfo) { hint.textContent = ''; return; }
+        const cm = getFolderSizeCm(folderInfo);
+        hint.textContent = `📌 允許格式：${formats.length ? formats.map(f => f.label).join('、') : '不限'}　｜　圖片會自動縮成 ${cm.w}×${cm.h} cm 以內`;
+        // 已選的檔案格式不符就清掉
+        const file = domElements.fileInput.files[0];
+        const check = checkFileAllowed(file, folderInfo);
+        if (!check.ok) {
+            domElements.fileInput.value = '';
+            showMessage(domElements.uploadMessage, check.message, false);
+        }
+    }
+
+    function handleFileInputCheck() {
+        const check = checkFileAllowed(domElements.fileInput.files[0], getSelectedFolderInfo());
+        if (!check.ok) {
+            domElements.fileInput.value = '';
+            showMessage(domElements.uploadMessage, check.message, false);
+            toggleUploadButton();
+        }
+    }
+
+    function compressImage(file, folderInfo, callback) {
         const reader = new FileReader();
         reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const MAX_WIDTH = 1920, MAX_HEIGHT = 1920;
+                // v2.2 依試算表「列印圖片寬度/高度」(cm) 以 300dpi 換算最大像素，等比例縮小、不放大
+                const size = getFolderSizePx(folderInfo);
                 let { width, height } = img;
-                if (width > height) {
-                    if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
-                } else {
-                    if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
-                }
+                const scale = Math.min(size.w / width, size.h / height, 1);
+                width = Math.round(width * scale); height = Math.round(height * scale);
                 canvas.width = width; canvas.height = height;
                 canvas.getContext('2d').drawImage(img, 0, 0, width, height);
                 canvas.toBlob((blob) => {
@@ -1486,6 +1563,10 @@
         // 最新上傳排最上面（v2.1.1）
         files = sortFilesNewestFirst(files);
 
+        // v2.2 畫廊圖片比例依試算表寬×高，圖片填滿卡片
+        const galleryCm = getFolderSizeCm(state.foldersData.find(f => f.name === folderName));
+        const ratioPct = (galleryCm.h / galleryCm.w * 100).toFixed(2) + '%';
+
         // 先依排序建立佔位，再並行載入，確保畫面順序不因音檔載入快慢而打亂
         const slots = files.map(() => {
             const slot = document.createElement('div');
@@ -1500,7 +1581,7 @@
             let mediaContent = '';
             
             if (file.mimeType.startsWith('image/')) {
-                mediaContent = `<div class="image-wrapper"><img src="${file.imageUrl}" alt="${file.name}" loading="lazy"></div>`;
+                mediaContent = `<div class="image-wrapper" style="padding-top:${ratioPct};background:#fff;"><img src="${file.imageUrl}" alt="${file.name}" loading="lazy" style="object-fit:cover;"></div>`;
             } else if (file.mimeType.startsWith('audio/')) {
                 // 直接載入音檔的 Base64 資料
                 try {
