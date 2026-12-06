@@ -1111,8 +1111,9 @@
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.2.0';
+    const APP_VERSION = '2.3.0';
     const CHANGELOG = [
+        { version: '2.3.0', date: '2026-12-06', notes: '上傳圖片自動裁掉白邊／透明邊，主體置中後輸出剛好為試算表設定尺寸（例：6×6cm＝709×709px），畫廊大小一致' },
         { version: '2.2.0', date: '2026-12-01', notes: '上傳圖片依試算表「列印圖片寬度/高度」自動縮圖（300dpi）、畫廊照該比例顯示；新增試算表勾選允許上傳格式，格式不符無法上傳' },
         { version: '2.1.1', date: '2026-12-01', notes: '作品畫廊改為最新上傳排最上面（依上傳時間由新到舊），並修正卡片順序因音檔載入快慢而亂跳的問題' },
         { version: '2.1.0', date: '2026-11-28', notes: '改為 GitHub Pages 前端 + GAS API 架構；列印文件改為 8cm 圓形徽章：自動去白邊、圓形外透明、A4 每頁排滿 6 枚、只保留圖片；修正公開畫廊按讚網址' },
@@ -1441,13 +1442,26 @@
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
-                // v2.2 依試算表「列印圖片寬度/高度」(cm) 以 300dpi 換算最大像素，等比例縮小、不放大
+                // v2.3 依試算表「列印圖片寬度/高度」(cm) 以 300dpi 換算，輸出剛好該尺寸：
+                //      1. 自動裁掉四周白邊／透明邊（共用徽章列印的 analyzeBadgeImage）
+                //      2. 主體等比例放進 寬×高，置中，留 2% 邊，空白處補原背景色
                 const size = getFolderSizePx(folderInfo);
-                let { width, height } = img;
-                const scale = Math.min(size.w / width, size.h / height, 1);
-                width = Math.round(width * scale); height = Math.round(height * scale);
-                canvas.width = width; canvas.height = height;
-                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                const analysis = analyzeBadgeImage(img);
+                const box = analysis.box || { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight };
+                const pad = 0.02;
+                const k = Math.min(size.w * (1 - pad * 2) / box.w, size.h * (1 - pad * 2) / box.h);
+                const dw = box.w * k, dh = box.h * k;
+                canvas.width = size.w; canvas.height = size.h;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingQuality = 'high';
+                const keepAlpha = file.type === 'image/png' || file.type === 'image/webp';
+                const bgTransparent = !analysis.box ? false : (analysis.fill === '#ffffff' && keepAlpha);
+                if (!(keepAlpha && bgTransparent)) {
+                    ctx.fillStyle = analysis.fill || '#ffffff';
+                    ctx.fillRect(0, 0, size.w, size.h);
+                }
+                ctx.drawImage(img, box.x, box.y, box.w, box.h,
+                    (size.w - dw) / 2, (size.h - dh) / 2, dw, dh);
                 canvas.toBlob((blob) => {
                     callback(new File([blob], file.name, { type: file.type, lastModified: Date.now() }));
                 }, file.type, 0.8);
