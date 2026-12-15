@@ -961,6 +961,15 @@
     .changelog-box li { margin-bottom: 8px; }
     .changelog-box .cl-ver { font-weight: 700; color: #333; }
 
+    .submit-mode { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
+    .submit-mode label { font-weight: normal; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .doc-wrapper { background: #f4f6fb; }
+    .doc-wrapper img.doc-thumb { object-fit: contain !important; background: #fff; }
+    .doc-wrapper .doc-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 3em; color: #667eea; }
+    .doc-wrapper .doc-fallback small { font-size: 0.3em; color: #555; margin-top: 6px; }
+    .doc-open { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 6px; background: #667eea; color: #fff !important; text-decoration: none; font-size: 0.9em; }
+    .doc-open:hover { background: #5568d3; }
+    .doc-tag { display: inline-block; font-size: 0.75em; padding: 2px 8px; border-radius: 10px; background: #eef0ff; color: #4451b8; margin-left: 6px; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -1038,10 +1047,24 @@
         <textarea id="fileDescription" rows="3" placeholder="請輸入作品說明 (選填)"></textarea>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" id="submitModeGroup" style="display: none;">
+        <label>繳交方式:</label>
+        <div class="submit-mode">
+          <label><input type="radio" name="submitMode" value="file" checked> 上傳檔案</label>
+          <label><input type="radio" name="submitMode" value="link"> 繳交簡報連結</label>
+        </div>
+      </div>
+
+      <div class="form-group" id="fileGroup">
         <label for="fileInput">選擇檔案 (最大 50MB):</label>
-        <p style="font-size: 12px; color: #666; margin: 5px 0;">支援格式: 圖片 (JPG, PNG, GIF)、音訊 (MP3, WAV, AAC)、視訊 (MP4, WebM)</p>
+        <p style="font-size: 12px; color: #666; margin: 5px 0;">支援格式: 圖片 (JPG, PNG, GIF)、音訊 (MP3, WAV, AAC)、視訊 (MP4, WebM)、PDF、簡報 (PPTX)，實際以資料夾設定為準</p>
         <input type="file" id="fileInput">
+      </div>
+
+      <div class="form-group" id="linkGroup" style="display: none;">
+        <label for="slidesLinkInput">Google 簡報連結:</label>
+        <p style="font-size: 12px; color: #666; margin: 5px 0;">先在簡報右上角按「共用」，一般存取權改成「知道連結的使用者」可檢視，再按「複製連結」貼到這裡。</p>
+        <input type="url" id="slidesLinkInput" placeholder="https://docs.google.com/presentation/d/…">
       </div>
 
       <button id="uploadBtn" class="btn btn-primary" disabled>上傳檔案</button>
@@ -1111,8 +1134,9 @@
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.3.0';
+    const APP_VERSION = '2.4.0';
     const CHANGELOG = [
+        { version: '2.4.0', date: '2026-12-15', notes: '新增繳交 Google 簡報連結（試算表勾選「允許簡報連結」的資料夾才出現），並可上傳 PDF、PPTX；畫廊顯示第一頁縮圖與「開啟」按鈕，按讚方式不變；列印徽章只取圖片' },
         { version: '2.3.0', date: '2026-12-06', notes: '上傳圖片自動裁掉白邊／透明邊，主體置中後輸出剛好為試算表設定尺寸（例：6×6cm＝709×709px），畫廊大小一致' },
         { version: '2.2.0', date: '2026-12-01', notes: '上傳圖片依試算表「列印圖片寬度/高度」自動縮圖（300dpi）、畫廊照該比例顯示；新增試算表勾選允許上傳格式，格式不符無法上傳' },
         { version: '2.1.1', date: '2026-12-01', notes: '作品畫廊改為最新上傳排最上面（依上傳時間由新到舊），並修正卡片順序因音檔載入快慢而亂跳的問題' },
@@ -1150,6 +1174,10 @@
         folderDescriptionText: document.getElementById('folderDescriptionText'),
         fileDescription: document.getElementById('fileDescription'),
         fileInput: document.getElementById('fileInput'),
+        submitModeGroup: document.getElementById('submitModeGroup'),
+        fileGroup: document.getElementById('fileGroup'),
+        linkGroup: document.getElementById('linkGroup'),
+        slidesLinkInput: document.getElementById('slidesLinkInput'),
         uploadBtn: document.getElementById('uploadBtn'),
         uploadMessage: document.getElementById('uploadMessage'),
         galleryFolderName: document.getElementById('galleryFolderName'),
@@ -1203,9 +1231,10 @@
         // 上傳頁面事件
         domElements.uploadBtn.addEventListener('click', handleFileUpload);
         domElements.checkPasswordBtn.addEventListener('click', checkPassword);
-        [domElements.userNameInput, domElements.fileInput, domElements.folderSelect].forEach(input => {
+        [domElements.userNameInput, domElements.fileInput, domElements.folderSelect, domElements.slidesLinkInput].forEach(input => {
             input.addEventListener('input', toggleUploadButton);
         });
+        document.querySelectorAll('input[name="submitMode"]').forEach(r => r.addEventListener('change', applySubmitMode));
         domElements.folderSelect.addEventListener('change', handleFolderChange);
         domElements.fileInput.addEventListener('change', handleFileInputCheck);
 
@@ -1326,11 +1355,111 @@
             domElements.folderDescriptionDiv.style.display = 'none';
         }
         applyFolderUploadRules(selectedFolder);
-        toggleUploadButton();
+        applySubmitMode();
     }
 
     function toggleUploadButton() {
-        domElements.uploadBtn.disabled = !(domElements.userNameInput.value.trim() && domElements.folderSelect.value && domElements.fileInput.files.length > 0);
+        const ready = getSubmitMode() === 'link'
+            ? !!parseSlidesId(domElements.slidesLinkInput.value)
+            : domElements.fileInput.files.length > 0;
+        domElements.uploadBtn.disabled = !(domElements.userNameInput.value.trim() && domElements.folderSelect.value && ready);
+    }
+
+    // =================================================================
+    // --- v2.4 繳交 Google 簡報連結、PDF／PPTX 預覽 ---
+    // =================================================================
+    function getSubmitMode() {
+        const r = document.querySelector('input[name="submitMode"]:checked');
+        return (r && r.value === 'link' && domElements.submitModeGroup.style.display !== 'none') ? 'link' : 'file';
+    }
+
+    // 從 Google 簡報網址取出檔案 ID；不是 Google 簡報就回傳空字串
+    function parseSlidesId(url) {
+        const m = String(url || '').trim().match(/^https:\/\/docs\.google\.com\/presentation\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{20,})/);
+        return m ? m[1] : '';
+    }
+
+    function folderAllowsFiles(folderInfo) {
+        return !folderInfo || !folderInfo.allowSlidesLink || ((folderInfo.allowedFormats || []).length > 0);
+    }
+
+    function applySubmitMode() {
+        const folderInfo = getSelectedFolderInfo();
+        const allowLink = !!(folderInfo && folderInfo.allowSlidesLink);
+        const allowFile = folderAllowsFiles(folderInfo);
+        domElements.submitModeGroup.style.display = (allowLink && allowFile) ? 'block' : 'none';
+        if (allowLink && !allowFile) {
+            document.querySelector('input[name="submitMode"][value="link"]').checked = true;
+        } else if (!allowLink) {
+            document.querySelector('input[name="submitMode"][value="file"]').checked = true;
+        }
+        const isLink = allowLink && (!allowFile || document.querySelector('input[name="submitMode"][value="link"]').checked);
+        domElements.linkGroup.style.display = isLink ? 'block' : 'none';
+        domElements.fileGroup.style.display = isLink ? 'none' : 'block';
+        domElements.uploadBtn.textContent = isLink ? '繳交簡報連結' : '上傳檔案';
+        toggleUploadButton();
+    }
+
+    function getLinkModeForce() {
+        const folderInfo = getSelectedFolderInfo();
+        return !!(folderInfo && folderInfo.allowSlidesLink && !folderAllowsFiles(folderInfo));
+    }
+
+    async function handleSlidesLinkSubmit(userName, selectedFolder, description) {
+        const slidesId = parseSlidesId(domElements.slidesLinkInput.value);
+        if (!slidesId) {
+            showMessage(domElements.uploadMessage, '❌ 請貼上 Google 簡報的連結（網址開頭是 https://docs.google.com/presentation/）。', false);
+            return;
+        }
+        domElements.uploadBtn.disabled = true;
+        domElements.uploadBtn.textContent = '繳交中...';
+        showMessage(domElements.uploadMessage, '簡報連結正在繳交,請稍候...', true, 'info');
+        try {
+            const linkData = { slidesId, url: 'https://docs.google.com/presentation/d/' + slidesId + '/edit', selectedFolder, userName, description };
+            const response = await runGAS('submitSlidesLink', linkData);
+            if (response && response.success) {
+                showMessage(domElements.uploadMessage, '✅ 簡報連結繳交成功!', true);
+                domElements.slidesLinkInput.value = '';
+                resetUploadForm();
+                setTimeout(() => switchView('gallery', { folderName: response.folderName || selectedFolder }), 1500);
+            } else {
+                onUploadFailure(new Error((response && response.message) || '繳交失敗'));
+            }
+        } catch (error) {
+            onUploadFailure(error);
+        }
+    }
+
+    // 文件類卡片：PDF、PPTX、Google 簡報連結
+    const DOC_MIMES = {
+        'application/pdf': 'PDF',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PPTX',
+        'application/vnd.ms-powerpoint': 'PPT',
+        'application/vnd.google-apps.presentation': 'Google 簡報'
+    };
+    function getDocKind(file) {
+        if (file.linkUrl) return 'Google 簡報';
+        return DOC_MIMES[file.mimeType] || '';
+    }
+    function getDocOpenUrl(file) {
+        const sid = parseSlidesId(file.linkUrl);
+        if (sid) return 'https://docs.google.com/presentation/d/' + sid + '/preview';
+        return 'https://drive.google.com/file/d/' + encodeURIComponent(file.id) + '/preview';
+    }
+    function getDocThumbUrl(file) {
+        const id = parseSlidesId(file.linkUrl) || file.id;
+        return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800';
+    }
+    function docMediaHtml(file, ratioPct) {
+        const kind = getDocKind(file);
+        const icon = kind === 'PDF' ? '📄' : '📊';
+        return `<div class="image-wrapper doc-wrapper" style="padding-top:${ratioPct};">`
+            + `<div class="doc-fallback">${icon}<small>${escapeHtmlText(kind)}</small></div>`
+            + `<img class="doc-thumb" src="${getDocThumbUrl(file)}" alt="${escapeHtmlText(file.name)}" loading="lazy" onerror="this.remove()">`
+            + `</div>`;
+    }
+    function escapeHtmlText(t) {
+        return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     function handleFileUpload() {
@@ -1338,6 +1467,15 @@
         const userName = domElements.userNameInput.value.trim();
         const selectedFolder = domElements.folderSelect.value;
         const description = domElements.fileDescription.value.trim();
+
+        if (getSubmitMode() === 'link' || getLinkModeForce()) {
+            if (!userName || !selectedFolder) {
+                showMessage(domElements.uploadMessage, '請填寫姓名並選擇資料夾。', false);
+                return;
+            }
+            handleSlidesLinkSubmit(userName, selectedFolder, description);
+            return;
+        }
 
         if (!file || !userName || !selectedFolder) {
             showMessage(domElements.uploadMessage, '請填寫所有欄位並選擇檔案。', false);
@@ -1417,7 +1555,8 @@
         }
         if (!folderInfo) { hint.textContent = ''; return; }
         const cm = getFolderSizeCm(folderInfo);
-        hint.textContent = `📌 允許格式：${formats.length ? formats.map(f => f.label).join('、') : '不限'}　｜　圖片會自動縮成 ${cm.w}×${cm.h} cm 以內`;
+        const linkNote = folderInfo.allowSlidesLink ? '　｜　可繳交 Google 簡報連結' : '';
+        hint.textContent = `📌 允許格式：${formats.length ? formats.map(f => f.label).join('、') : (folderInfo.allowSlidesLink ? '只收簡報連結' : '不限')}　｜　圖片會自動縮成 ${cm.w}×${cm.h} cm 以內${linkNote}`;
         // 已選的檔案格式不符就清掉
         const file = domElements.fileInput.files[0];
         const check = checkFileAllowed(file, folderInfo);
@@ -1505,7 +1644,7 @@
 
     function resetUploadForm() {
         domElements.uploadBtn.disabled = false;
-        domElements.uploadBtn.textContent = '上傳檔案';
+        domElements.uploadBtn.textContent = getSubmitMode() === 'link' ? '繳交簡報連結' : '上傳檔案';
         domElements.fileInput.value = '';
         domElements.fileDescription.value = ''; // 清空作品說明
         toggleUploadButton();
@@ -1594,7 +1733,9 @@
             const isLiked = state.likedFiles[file.id];
             let mediaContent = '';
             
-            if (file.mimeType.startsWith('image/')) {
+            if (getDocKind(file)) {
+                mediaContent = docMediaHtml(file, ratioPct);
+            } else if (file.mimeType.startsWith('image/')) {
                 mediaContent = `<div class="image-wrapper" style="padding-top:${ratioPct};background:#fff;"><img src="${file.imageUrl}" alt="${file.name}" loading="lazy" style="object-fit:cover;"></div>`;
             } else if (file.mimeType.startsWith('audio/')) {
                 // 直接載入音檔的 Base64 資料
@@ -1625,6 +1766,7 @@
                         <h3 class="card-title">${file.name}</h3>
                         <p class="author-name">${file.authorName}</p>
                         <p class="file-description" style="font-size: 0.9em; color: #444; margin-top: 5px;">${file.description || '無作品說明'}</p>
+                        ${getDocKind(file) ? `<a class="doc-open" href="${getDocOpenUrl(file)}" target="_blank" rel="noopener">📖 開啟${escapeHtmlText(getDocKind(file))}</a><span class="doc-tag">${escapeHtmlText(getDocKind(file))}</span>` : ''}
                     </div>
                     <div class="like-section">
                         <span class="like-count" id="count-${file.id}">${file.likes} 票</span>
@@ -2106,6 +2248,7 @@
         getMediaAsBase64: ['fileId'],
         checkAdminPassword: ['password'],
         uploadFileToDrive: ['fileData'],
+        submitSlidesLink: ['linkData'],
         generatePublicGallery: ['folderName', 'password'],
         printBadgeStart: ['folderName', 'password'],
         printBadgeAppend: ['docId', 'password', 'images', 'diameterCm'],
