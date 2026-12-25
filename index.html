@@ -1028,6 +1028,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 /* 徽章列印視窗 */
 .badge-hint,.badge-options label{font-size:16px;color:#4b4668}.badge-item{font-size:15px;color:#1f1b36}
 .badge-modal-header h3{color:#33285f}
+.cc-empty{grid-column:1/-1;background:#fff;border:1px solid #d9d5ec;border-radius:16px;padding:24px;text-align:center;font-size:18px;margin:0}
 /* 浮動通知、骨架屏 */
 #ccToast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3000;background:#1f1b36;color:#fff;border-radius:14px;padding:14px 20px;font-size:17px;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(31,27,54,.35)}
 #ccToast[hidden]{display:none}#ccToast.ok{background:#1f7a3f}#ccToast.bad{background:#a3321a}
@@ -1827,7 +1828,8 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
         domElements.galleryLoadingMessage.style.display = 'none';
         const container = domElements.galleryContainer;
         if (files.length === 0) {
-            onGalleryFailure({ message: '此資料夾中目前沒有作品。' });
+            // 空資料夾不是錯誤，用一般提示顯示
+            container.innerHTML = '<p class="cc-empty">這個資料夾還沒有作品，請在上面選別的資料夾。</p>';
             return;
         }
         
