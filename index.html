@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
+  <meta charset="UTF-8">
   <base target="_top">
   <title>車城國小學生作品畫廊與按讚投票系統V2026</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -971,20 +972,93 @@
     .doc-open:hover { background: #5568d3; }
     .doc-tag { display: inline-block; font-size: 0.75em; padding: 2px 8px; border-radius: 10px; background: #eef0ff; color: #4451b8; margin-left: 6px; vertical-align: middle; }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* ===== 統一版面 v1.0｜學生作品畫廊 ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;font-size:18px;line-height:1.7;padding:0;background:#f3f2f9;color:#1f1b36;display:block;overflow-wrap:anywhere}
+.page-header{background:#43348a;padding:14px 16px;text-align:left}
+.page-header h1{text-align:left;max-width:1120px;margin:0 auto;font-size:24px;line-height:1.35;text-shadow:none}
+.page-header .subtitle{max-width:1120px;margin:2px auto 0;font-size:16px;text-shadow:none;opacity:.95}
+#mainNav{position:sticky;top:0;background:#fff;border-bottom:1px solid #d9d5ec;box-shadow:none;padding:8px 16px;gap:8px;display:grid;grid-template-columns:1fr 1fr 52px;max-width:none}
+@media(min-width:761px){#mainNav{grid-template-columns:220px 220px 1fr 52px}#ccMore{grid-column:4}}
+#mainNav button{min-height:48px;font-size:18px;background:#ebe8f7;color:#33285f;padding:6px 10px;border-radius:12px;box-shadow:none!important;transform:none!important}
+#mainNav button.active{background:#43348a;color:#fff}
+#navGenerateDoc,#navGeneratePublicGallery{display:none!important}
+#ccMenu{position:absolute;right:16px;top:62px;background:#fff;border:1px solid #d9d5ec;border-radius:14px;box-shadow:0 10px 30px rgba(31,27,54,.2);padding:8px;width:min(330px,calc(100vw - 32px));z-index:5}
+#ccMenu[hidden]{display:none}
+#ccMenu p{margin:2px 10px 4px;font-size:15px;color:#5d5878}
+#ccMenu button{display:block;width:100%;text-align:left;background:#fff!important;color:#1f1b36!important;font-size:17px}
+.view{padding:16px 16px 0}
+.container{max-width:720px;padding:22px;border-radius:16px;margin:0 auto 16px;box-shadow:none;border:1px solid #d9d5ec}
+.container>h1{display:none}
+h1,h2{color:#33285f}
+.section-title{text-align:left;font-size:22px;margin-top:0;color:#33285f}
+label,.submit-mode label{font-size:18px;color:#1f1b36}
+input[type=text],input[type=password],input[type=url],select,input[type=file],textarea{font-size:18px;min-height:52px;border:1.5px solid #aaa3cc;color:#1f1b36}
+.form-group p[style],.container p[style],.container li,.container span[style]{font-size:16px!important;color:#4b4668!important}
+.btn{min-height:54px;font-size:19px;border-radius:14px}
+.btn-primary{background:#1f7a3f}.btn-primary:disabled{opacity:1;background:#dcd9ea;color:#5d5878}
+.alert{font-size:16px;text-align:left}
+.qr-container{display:none!important}
+.cc-qr-open .qr-container{display:block!important}
+.changelog-box,.changelog-box ul{font-size:16px}
+.gallery-header{border:1px solid #d9d5ec;box-shadow:none;text-align:left;margin-bottom:16px;max-width:1240px}
+.gallery-header h1{text-align:left;font-size:22px;margin:0 0 8px}
+.folder-name{display:none}
+#galleryContainer{max-width:1240px;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));padding:0}
+.card{box-shadow:none;border:1px solid #d9d5ec;border-radius:16px;transform:none!important}
+.author-name{order:-1;font-size:19px;font-weight:900;color:#1f1b36;margin:0}
+.content>div:first-child{display:flex;flex-direction:column}
+.card-title{font-size:16px;font-weight:500;color:#4b4668}
+.file-description{font-size:17px!important;color:#1f1b36!important;line-height:1.7}
+.like-count{font-size:18px;color:#a3321a}
+.like-button{min-width:56px;min-height:52px;border:1.5px solid #e3b7aa;border-radius:14px;color:#a3321a}
+.public-gallery-link{background:#43348a;font-size:18px;min-height:48px}
+.public-gallery-link-info,.doc-open,.doc-tag{font-size:16px}
+.footer-credit{background:#33285f;font-size:16px;border:0;margin-top:24px;padding:18px 16px}
+.footer-credit .version{font-size:15px;opacity:1}
+@media(max-width:760px){
+ .page-header h1{text-align:left;font-size:19px}.page-header .subtitle{font-size:15px}
+ #mainNav{padding:8px 10px}#mainNav button{font-size:16px;padding:6px 4px}
+ .view{padding:12px 10px 0}.container{padding:16px 14px;margin:0 0 14px}
+ #galleryContainer{grid-template-columns:1fr}
+}
+/* 徽章列印視窗 */
+.badge-hint,.badge-options label{font-size:16px;color:#4b4668}.badge-item{font-size:15px;color:#1f1b36}
+.badge-modal-header h3{color:#33285f}
+/* 浮動通知、骨架屏 */
+#ccToast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3000;background:#1f1b36;color:#fff;border-radius:14px;padding:14px 20px;font-size:17px;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(31,27,54,.35)}
+#ccToast[hidden]{display:none}#ccToast.ok{background:#1f7a3f}#ccToast.bad{background:#a3321a}
+.sk{background:#fff;border:1px solid #d9d5ec;border-radius:16px;overflow:hidden}
+.sk i{display:block;background:linear-gradient(90deg,#e6e3f2 25%,#f3f2f9 50%,#e6e3f2 75%);background-size:200% 100%;animation:skMove 1.3s infinite linear;border-radius:8px;height:18px;margin:14px}
+.sk i:first-child{height:210px;margin:0;border-radius:0}.sk i:last-child{width:55%}
+@keyframes skMove{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk i{animation:none}}
+</style>
 </head>
 <body>
   <!-- 頂部標題區域 -->
   <div class="page-header">
-    <h1 style="color: #ffffff;">🎨 車城國小學生作品畫廊與按讚投票系統V2026</h1>
-    <p class="subtitle" style="color: #ffffff;">🏫 車城國小資訊老師 @ <a href="https://www.google.com/script/start/" target="_blank" style="color: #ffe066;">Google Apps Script</a> 製作 | 支援圖片、音訊 (MP3)、視訊 (MP4) 上傳與播放</p>
+    <h1 style="color: #ffffff;">🎨 車城國小｜學生作品畫廊</h1>
+    <p class="subtitle" style="color: #ffffff;">上傳作品、欣賞同學的創作、按讚投票</p>
   </div>
 
   <!-- 頂部導覽列 -->
   <nav id="mainNav">
-      <button id="navUpload" class="active">📤 上傳檔案</button>
+      <button id="navUpload" class="active">📤 上傳作品</button>
       <button id="navGallery">🖼️ 作品畫廊</button>
       <button id="navGenerateDoc" style="display:none;">📄 生成列印文件</button>
       <button id="navGeneratePublicGallery" style="display:none;">🌐 生成公開畫廊</button>
+      <button id="ccMore" type="button" aria-label="老師功能" aria-expanded="false" aria-controls="ccMenu">⋮</button>
+      <div id="ccMenu" hidden>
+        <p>老師功能（前三項要輸入密碼）</p>
+        <button type="button" data-a="doc">📄 生成徽章列印文件</button>
+        <button type="button" data-a="pub">🌐 生成公開畫廊</button>
+        <button type="button" data-a="admin">🔑 登入檢視試算表</button>
+        <button type="button" data-a="qr">🔳 顯示 QR Code 給全班掃</button>
+      </div>
   </nav>
 
   <!-- 上傳頁面視圖 -->
@@ -1085,6 +1159,10 @@
     <div class="gallery-header">
       <h1>🖼️ 作品畫廊</h1>
       <p class="folder-name" id="galleryFolderName">資料夾: 1.AI繪圖作品</p>
+      <div class="form-group" style="margin:0">
+        <label for="ccFolder">選擇要看的資料夾</label>
+        <select id="ccFolder"></select>
+      </div>
     </div>
 
     <div id="galleryContainer"></div>
@@ -1134,8 +1212,9 @@
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.4.0';
+    const APP_VERSION = '2.5.0';
     const CHANGELOG = [
+        { version: '2.5.0', date: '2026-12-25', notes: '版面統一：手機不再超出畫面、字放大；畫廊可以直接選資料夾，作者姓名放在最上面；列印徽章、公開畫廊、登入試算表與 QR Code 收進右上角 ⋮；上傳結果有浮動通知，作品載入中先顯示骨架' },
         { version: '2.4.0', date: '2026-12-15', notes: '新增繳交 Google 簡報連結（試算表勾選「允許簡報連結」的資料夾才出現），並可上傳 PDF、PPTX；畫廊顯示第一頁縮圖與「開啟」按鈕，按讚方式不變；列印徽章只取圖片' },
         { version: '2.3.0', date: '2026-12-06', notes: '上傳圖片自動裁掉白邊／透明邊，主體置中後輸出剛好為試算表設定尺寸（例：6×6cm＝709×709px），畫廊大小一致' },
         { version: '2.2.0', date: '2026-12-01', notes: '上傳圖片依試算表「列印圖片寬度/高度」自動縮圖（300dpi）、畫廊照該比例顯示；新增試算表勾選允許上傳格式，格式不符無法上傳' },
@@ -1208,6 +1287,7 @@
             if (options.folderName) {
                 state.lastSelectedFolder = options.folderName;
                 domElements.galleryFolderName.textContent = `資料夾: ${options.folderName}`;
+                document.getElementById('ccFolder').value = options.folderName;
                 loadGallery(options.folderName);
             }
         }
@@ -1221,12 +1301,43 @@
         domElements.navGallery.addEventListener('click', () => {
             if (state.lastSelectedFolder) {
                 switchView('gallery', { folderName: state.lastSelectedFolder });
+            } else if (state.foldersData.length) {
+                switchView('gallery', { folderName: state.foldersData[0].name });
             } else {
-                alert('請先選擇一個資料夾');
+                showToast('資料夾還在載入，請再等一下', false);
             }
         });
         domElements.navGenerateDoc.addEventListener('click', handleGenerateDoc);
         domElements.navGeneratePublicGallery.addEventListener('click', handleGeneratePublicGallery);
+
+        // 老師功能選單（⋮）
+        const ccMenu = document.getElementById('ccMenu'), ccMore = document.getElementById('ccMore');
+        const setMenu = open => { ccMenu.hidden = !open; ccMore.setAttribute('aria-expanded', String(open)); };
+        ccMore.addEventListener('click', e => { e.stopPropagation(); setMenu(ccMenu.hidden); });
+        document.addEventListener('click', () => setMenu(false));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+        ccMenu.addEventListener('click', e => {
+            const a = e.target.dataset.a;
+            if (a === 'doc' || a === 'pub') {
+                if (state.currentView !== 'gallery') {
+                    domElements.navGallery.click();
+                    showToast('先選好資料夾，再按一次 ⋮', true);
+                } else if (a === 'doc') handleGenerateDoc();
+                else handleGeneratePublicGallery();
+            }
+            if (a === 'admin') {
+                switchView('upload');
+                domElements.adminSection.classList.add('show');
+                domElements.adminSection.scrollIntoView({ block: 'center' });
+                domElements.adminPasswordInput.focus();
+            }
+            if (a === 'qr') {
+                switchView('upload');
+                document.body.classList.toggle('cc-qr-open');
+                window.scrollTo(0, 0);
+            }
+        });
+        document.getElementById('ccFolder').addEventListener('change', e => switchView('gallery', { folderName: e.target.value }));
 
         // 上傳頁面事件
         domElements.uploadBtn.addEventListener('click', handleFileUpload);
@@ -1333,6 +1444,7 @@
             option.value = folder.name;
             option.textContent = folder.name;
             domElements.folderSelect.appendChild(option);
+            document.getElementById('ccFolder').appendChild(option.cloneNode(true));
         });
         domElements.folderSelect.disabled = false;
     }
@@ -1419,6 +1531,7 @@
             const response = await runGAS('submitSlidesLink', linkData);
             if (response && response.success) {
                 showMessage(domElements.uploadMessage, '✅ 簡報連結繳交成功!', true);
+                showToast('✅ 簡報連結繳交成功', true);
                 domElements.slidesLinkInput.value = '';
                 resetUploadForm();
                 setTimeout(() => switchView('gallery', { folderName: response.folderName || selectedFolder }), 1500);
@@ -1628,6 +1741,7 @@
     function onUploadSuccess(response) {
         if (response.success) {
             showMessage(domElements.uploadMessage, `✅ 檔案上傳成功!`, true);
+            showToast('✅ 作品上傳成功', true);
             resetUploadForm();
             setTimeout(() => {
                 switchView('gallery', { folderName: response.folderName });
@@ -1639,6 +1753,7 @@
 
     function onUploadFailure(error) {
         showMessage(domElements.uploadMessage, `❌ 上傳失敗: ${error.message}`, false);
+        showToast('❌ 上傳失敗，請看按鈕下方的說明', false);
         resetUploadForm();
     }
 
@@ -1671,14 +1786,17 @@
     }
 
     // --- 畫廊頁面功能 ---
+    let galleryToken = 0;
     async function loadGallery(folderName) {
-        domElements.galleryLoadingMessage.style.display = 'block';
+        const token = ++galleryToken;
         domElements.galleryErrorMessage.style.display = 'none';
-        domElements.galleryContainer.innerHTML = '';
+        domElements.galleryContainer.innerHTML = '<div class="sk" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(4);
         domElements.publicGalleryLinkContainer.style.display = 'none';
         
         try {
             const response = await runGAS('getFileGalleryData', folderName);
+            if (token !== galleryToken) return;
+            domElements.galleryContainer.innerHTML = '';
             if (response.success) {
                 state.galleryFiles = response.files || [];
                 await renderGallery(response.files, folderName);
@@ -1688,7 +1806,7 @@
                 onGalleryFailure({ message: response.message });
             }
         } catch (error) {
-            onGalleryFailure(error);
+            if (token === galleryToken) onGalleryFailure(error);
         }
     }
 
@@ -1736,7 +1854,7 @@
             if (getDocKind(file)) {
                 mediaContent = docMediaHtml(file, ratioPct);
             } else if (file.mimeType.startsWith('image/')) {
-                mediaContent = `<div class="image-wrapper" style="padding-top:${ratioPct};background:#fff;"><img src="${file.imageUrl}" alt="${file.name}" loading="lazy" style="object-fit:cover;"></div>`;
+                mediaContent = `<div class="image-wrapper" style="padding-top:${ratioPct};background:#fff;"><img src="${file.imageUrl}" alt="${escapeHtmlText(file.name)}" loading="lazy" style="object-fit:cover;"></div>`;
             } else if (file.mimeType.startsWith('audio/')) {
                 // 直接載入音檔的 Base64 資料
                 try {
@@ -1763,9 +1881,9 @@
                 ${mediaContent}
                 <div class="content">
                     <div>
-                        <h3 class="card-title">${file.name}</h3>
-                        <p class="author-name">${file.authorName}</p>
-                        <p class="file-description" style="font-size: 0.9em; color: #444; margin-top: 5px;">${file.description || '無作品說明'}</p>
+                        <h3 class="card-title">${escapeHtmlText(file.name)}</h3>
+                        <p class="author-name">${escapeHtmlText(file.authorName)}</p>
+                        <p class="file-description" style="font-size: 0.9em; color: #444; margin-top: 5px;">${escapeHtmlText(file.description || '無作品說明')}</p>
                         ${getDocKind(file) ? `<a class="doc-open" href="${getDocOpenUrl(file)}" target="_blank" rel="noopener">📖 開啟${escapeHtmlText(getDocKind(file))}</a><span class="doc-tag">${escapeHtmlText(getDocKind(file))}</span>` : ''}
                     </div>
                     <div class="like-section">
@@ -1816,6 +1934,7 @@
 
     function onGalleryFailure(error) {
         domElements.galleryLoadingMessage.style.display = 'none';
+        domElements.galleryContainer.innerHTML = '';
         domElements.galleryErrorMessage.textContent = `載入畫廊時發生錯誤: ${error.message}`;
         domElements.galleryErrorMessage.style.display = 'block';
     }
@@ -2164,6 +2283,7 @@
             return; // 使用者取消
         }
         
+        showToast('公開畫廊生成中，請稍候…', true);
         domElements.navGeneratePublicGallery.disabled = true;
         domElements.navGeneratePublicGallery.textContent = '生成中...';
         
@@ -2301,6 +2421,16 @@
     /**
      * 顯示訊息
      */
+    let toastTimer = null;
+    function showToast(message, ok) {
+        const t = document.getElementById('ccToast');
+        t.textContent = message;
+        t.className = ok ? 'ok' : 'bad';
+        t.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+    }
+
     function showMessage(element, message, isSuccess, type = 'success') {
         element.textContent = message;
         element.className = `alert alert-${isSuccess ? 'success' : 'error'}`;
@@ -2330,15 +2460,12 @@
     }
   </script>
   
+  <div id="ccToast" role="status" aria-live="polite" hidden></div>
+
   <!-- 腳註 -->
   <div class="footer-credit">
-    <p>
-      <strong>車城國小學生作品畫廊與按讚投票系統V2026</strong> | 
-      <a href="https://www.google.com/script/start/" target="_blank">Google Apps Script</a> 製作
-    </p>
-    <p class="version">
-      程式碼版本: 2.4.0 (GitHub Pages 版＋簡報連結、PDF、PPTX 繳交)
-    </p>
+    <p>車城國小資訊老師徐吉德整理製作@2026</p>
+    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.5.0</p>
   </div>
 </body>
 </html>
