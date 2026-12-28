@@ -1051,7 +1051,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 .sk i:first-child{height:210px;margin:0;border-radius:0}.sk i:last-child{width:55%}
 @keyframes skMove{from{background-position:200% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk i{animation:none}}
-/* ===== 教師主控台 v2.6.1（class 都用 tc- 開頭） ===== */
+/* ===== 教師主控台 v2.6.2（class 都用 tc- 開頭） ===== */
 #teacherView{max-width:1680px;margin:0 auto}
 .tc-box{background:#fff;border:1px solid #d9d5ec;border-radius:16px;padding:16px;margin:0 0 14px}
 .tc-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
@@ -1272,7 +1272,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     </div>
   </div>
 
-  <!-- 教師主控台（v2.6.1） -->
+  <!-- 教師主控台（v2.6.2） -->
   <div id="teacherView" class="view">
     <section class="tc-box">
       <div class="tc-top">
@@ -1304,8 +1304,8 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 
   <dialog id="tcLoginDialog" class="tc-dialog" aria-labelledby="tcLoginTitle"><form method="dialog">
     <h2 id="tcLoginTitle">登入教師主控台</h2>
-    <label for="tcPassword">主控台密碼<input type="password" id="tcPassword" autocomplete="current-password"></label>
-    <p class="tc-note">閒置 60 分鐘或重新整理網頁後，要再登入一次。</p>
+    <label for="tcPassword">管理員密碼<input type="password" id="tcPassword" autocomplete="current-password"></label>
+    <p class="tc-note">和原本的老師功能用同一組密碼。閒置 60 分鐘或重新整理網頁後，要再登入一次。</p>
     <p class="tc-err" role="alert" hidden></p>
     <div class="tc-row"><button type="button" class="tc-btn" data-close>取消</button><button type="submit" class="tc-btn main">登入</button></div>
   </form></dialog>
@@ -1361,9 +1361,10 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.6.1';
+    const APP_VERSION = '2.6.2';
     const CHANGELOG = [
-        { version: '2.6.1', date: '2026-12-28', notes: '教師主控台新增「登入歷程」：記錄每次登入的時間、成功或失敗、裝置，不記錄輸入的密碼；主控台密碼可以和管理員密碼相同' },
+        { version: '2.6.2', date: '2026-12-28', notes: '教師主控台改用原本的管理員密碼登入，不用另外設定' },
+        { version: '2.6.1', date: '2026-12-28', notes: '教師主控台新增「登入歷程」：記錄每次登入的時間、成功或失敗、裝置，不記錄輸入的密碼' },
         { version: '2.6.0', date: '2026-12-28', notes: '新增教師主控台：老師從右上角 ⋮ 登入後，可以篩出說明是亂碼或姓名要確認的作品，修改姓名與作品說明、刪除錯誤作品（移到垃圾桶，可復原），雲端硬碟與試算表紀錄同步更新' },
         { version: '2.5.2', date: '2026-12-28', notes: '影片播放時放大成一整列，暫停與全螢幕按鈕完整顯示' },
         { version: '2.5.1', date: '2026-12-28', notes: '修正影片作品沒有預覽畫面、按播放沒反應；點預覽圖即可播放，播不出來時可換一種方式播放' },
@@ -2644,7 +2645,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   </script>
   <script>
   // =================================================================
-  // 教師主控台（v2.6.1）：清單沿用 getFileGalleryData，修改與刪除走 teacher* 動作
+  // 教師主控台（v2.6.2）：清單沿用 getFileGalleryData，修改與刪除走 teacher* 動作
   // 登入憑證只放在記憶體，重新整理就要再登入（教室電腦比較安全）
   // =================================================================
   (() => {
@@ -2896,7 +2897,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   <!-- 腳註 -->
   <div class="footer-credit">
     <p>車城國小資訊老師徐吉德整理製作@2026</p>
-    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.6.1</p>
+    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.6.2</p>
   </div>
 </body>
 </html>
