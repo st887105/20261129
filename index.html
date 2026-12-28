@@ -1051,7 +1051,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 .sk i:first-child{height:210px;margin:0;border-radius:0}.sk i:last-child{width:55%}
 @keyframes skMove{from{background-position:200% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk i{animation:none}}
-/* ===== 教師主控台 v2.6.0（class 都用 tc- 開頭） ===== */
+/* ===== 教師主控台 v2.6.1（class 都用 tc- 開頭） ===== */
 #teacherView{max-width:1680px;margin:0 auto}
 .tc-box{background:#fff;border:1px solid #d9d5ec;border-radius:16px;padding:16px;margin:0 0 14px}
 .tc-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
@@ -1095,6 +1095,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 .tc-cards.list .tc-card{flex-direction:row}
 .tc-cards.list .tc-thumb{width:200px;height:auto;min-height:170px}
 .tc-log td{font-size:16px}
+.tc-table .tc-tag{white-space:normal}
 /* 對話框：電腦在中間，手機從底部滑出 */
 .tc-dialog{border:0;padding:0;border-radius:18px;width:min(620px,calc(100vw - 32px));max-height:92vh;overflow:auto;color:#1f1b36;background:#fff;box-shadow:0 20px 60px rgba(31,27,54,.4)}
 .tc-dialog::backdrop{background:rgba(31,27,54,.6)}
@@ -1271,7 +1272,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     </div>
   </div>
 
-  <!-- 教師主控台（v2.6.0） -->
+  <!-- 教師主控台（v2.6.1） -->
   <div id="teacherView" class="view">
     <section class="tc-box">
       <div class="tc-top">
@@ -1279,6 +1280,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
         <div class="tc-row">
           <button type="button" class="tc-btn" id="tcTabWorks" aria-pressed="true">學生作品</button>
           <button type="button" class="tc-btn" id="tcTabLog" aria-pressed="false">修改紀錄</button>
+          <button type="button" class="tc-btn" id="tcTabLogin" aria-pressed="false">登入歷程</button>
           <button type="button" class="tc-btn" id="tcReload">重新整理</button>
           <button type="button" class="tc-btn" id="tcLogout">登出</button>
         </div>
@@ -1359,8 +1361,9 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.6.0';
+    const APP_VERSION = '2.6.1';
     const CHANGELOG = [
+        { version: '2.6.1', date: '2026-12-28', notes: '教師主控台新增「登入歷程」：記錄每次登入的時間、成功或失敗、裝置，不記錄輸入的密碼；主控台密碼可以和管理員密碼相同' },
         { version: '2.6.0', date: '2026-12-28', notes: '新增教師主控台：老師從右上角 ⋮ 登入後，可以篩出說明是亂碼或姓名要確認的作品，修改姓名與作品說明、刪除錯誤作品（移到垃圾桶，可復原），雲端硬碟與試算表紀錄同步更新' },
         { version: '2.5.2', date: '2026-12-28', notes: '影片播放時放大成一整列，暫停與全螢幕按鈕完整顯示' },
         { version: '2.5.1', date: '2026-12-28', notes: '修正影片作品沒有預覽畫面、按播放沒反應；點預覽圖即可播放，播不出來時可換一種方式播放' },
@@ -2641,12 +2644,12 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   </script>
   <script>
   // =================================================================
-  // 教師主控台（v2.6.0）：清單沿用 getFileGalleryData，修改與刪除走 teacher* 動作
+  // 教師主控台（v2.6.1）：清單沿用 getFileGalleryData，修改與刪除走 teacher* 動作
   // 登入憑證只放在記憶體，重新整理就要再登入（教室電腦比較安全）
   // =================================================================
   (() => {
     const $ = id => document.getElementById(id), esc = escapeHtmlText;
-    const tc = { token: '', files: [], folder: '', filter: 'all', view: innerWidth <= 760 ? 'cards' : 'table', tab: 'works', run: 0, log: [], current: null };
+    const tc = { token: '', files: [], folder: '', filter: 'all', view: innerWidth <= 760 ? 'cards' : 'table', tab: 'works', run: 0, log: [], logins: [], current: null };
     const GARBAGE = /data:[\w.+-]+\/[\w.+-]+;base64,|[A-Za-z0-9+/=]{80,}/i;
     const REAL_NAME = /^\p{Script=Han}{2,4}$|^\p{Script=Han}+(?:[・·‧．]\p{Script=Han}+)+$/u;
     const FILTERS = [
@@ -2697,6 +2700,13 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     }
 
     /* ---------- 登入 ---------- */
+    // 給登入歷程用：只送「系統 瀏覽器」這種短名稱
+    function deviceName() {
+      const u = navigator.userAgent, ipad = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+      const os = ipad ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Android 手機' : 'Android 平板') : /CrOS/.test(u) ? 'Chromebook' : /Windows/.test(u) ? 'Windows 電腦' : /Macintosh/.test(u) ? 'Mac 電腦' : /Linux/.test(u) ? 'Linux 電腦' : '其他裝置';
+      const br = /Edg/.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Line\//.test(u) ? 'LINE' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '其他瀏覽器';
+      return os + ' ' + br;
+    }
     function openLogin(message) {
       $('tcPassword').value = '';
       openDialog($('tcLoginDialog'));
@@ -2706,7 +2716,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     onSubmit($('tcLoginDialog'), '登入中…', async () => {
       const password = $('tcPassword').value;
       if (!password) throw new Error('請輸入密碼');
-      const res = await gasPost('teacherLogin', { password });
+      const res = await gasPost('teacherLogin', { password, device: deviceName() });
       $('tcPassword').value = '';
       if (!res.success) throw new Error(res.message);
       tc.token = res.token;
@@ -2725,7 +2735,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     }
     $('tcLogout').onclick = () => {
       gasPost('teacherLogout', { token: tc.token }).catch(() => {});
-      tc.token = ''; tc.files = []; tc.log = []; tc.run++; $('tcBoard').innerHTML = '';
+      tc.token = ''; tc.files = []; tc.log = []; tc.logins = []; tc.run++; $('tcBoard').innerHTML = '';
       switchView('gallery', { folderName: tc.folder });
       showToast('已登出教師主控台', true);
     };
@@ -2740,6 +2750,10 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
           const res = await call('teacherLog');
           if (run !== tc.run) return;
           tc.log = res.entries;
+        } else if (tc.tab === 'login') {
+          const res = await call('teacherLoginLog');
+          if (run !== tc.run) return;
+          tc.logins = res.entries;
         } else {
           const res = await runGAS('getFileGalleryData', tc.folder);
           if (run !== tc.run) return;
@@ -2757,6 +2771,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
       tc.tab = tab;
       $('tcTabWorks').setAttribute('aria-pressed', tab === 'works');
       $('tcTabLog').setAttribute('aria-pressed', tab === 'log');
+      $('tcTabLogin').setAttribute('aria-pressed', tab === 'login');
       $('tcWorksTools').hidden = tab !== 'works';
       load();
     }
@@ -2773,6 +2788,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 
     function render() {
       if (tc.tab === 'log') return renderLog();
+      if (tc.tab === 'login') return renderLogins();
       $('tcChips').innerHTML = FILTERS.map(([k, label, fn]) => `<button type="button" class="tc-btn tc-chip" data-filter="${k}" aria-pressed="${k === tc.filter}">${label} ${tc.files.filter(fn).length}</button>`).join('');
       $('tcViews').querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === tc.view));
       const q = $('tcSearch').value.trim().toLowerCase(), pass = FILTERS.find(x => x[0] === tc.filter)[2];
@@ -2800,6 +2816,13 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
       };
       $('tcBoard').innerHTML = `<div class="tc-table tc-log" tabindex="0" aria-label="修改紀錄"><table><thead><tr><th class="who">姓名</th><th>動作</th><th>改了什麼</th><th>時間</th><th>結果</th><th>處理</th></tr></thead><tbody>${tc.log.map(x =>
         `<tr><td class="who">${esc(x.oldName || x.newName)}</td><td class="nowrap" data-l="動作">${esc(x.action)}</td><td class="wide" data-l="改了什麼"><p class="tc-desc">${esc(change(x))}</p></td><td data-l="時間">${when(x.time)}</td><td data-l="結果">${esc(x.result)}</td><td data-l="處理">${x.canRestore ? `<button type="button" class="tc-btn" data-restore="${esc(x.id)}">復原</button>` : '不用處理'}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    function renderLogins() {
+      $('tcCount').textContent = '最近 100 筆，最新的在最上面。大家共用一組密碼，所以看不出是誰登入；裝置由瀏覽器回報，只供參考。';
+      if (!tc.logins.length) { $('tcBoard').innerHTML = '<p class="cc-empty">還沒有登入歷程。</p>'; return; }
+      $('tcBoard').innerHTML = `<div class="tc-table tc-log" tabindex="0" aria-label="登入歷程"><table><thead><tr><th class="who">時間</th><th>結果</th><th>裝置</th></tr></thead><tbody>${tc.logins.map(x =>
+        `<tr><td class="who">${when(x.time)}</td><td data-l="結果">${/^密碼錯誤/.test(x.result) ? `<span class="tc-tag bad">${esc(x.result)}</span>` : esc(x.result)}</td><td data-l="裝置">${esc(x.device)}</td></tr>`).join('')}</tbody></table></div>`;
     }
 
     /* ---------- 修改、刪除、復原 ---------- */
@@ -2863,6 +2886,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     $('tcFolder').addEventListener('change', e => { tc.folder = state.lastSelectedFolder = e.target.value; tc.filter = 'all'; $('tcSearch').value = ''; load(); });
     $('tcTabWorks').onclick = () => setTab('works');
     $('tcTabLog').onclick = () => setTab('log');
+    $('tcTabLogin').onclick = () => setTab('login');
     $('tcReload').onclick = load;
   })();
   </script>
@@ -2872,7 +2896,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   <!-- 腳註 -->
   <div class="footer-credit">
     <p>車城國小資訊老師徐吉德整理製作@2026</p>
-    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.6.0</p>
+    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.6.1</p>
   </div>
 </body>
 </html>
