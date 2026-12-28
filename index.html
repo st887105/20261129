@@ -964,6 +964,17 @@
 
     .submit-mode { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
     .submit-mode label { font-weight: normal; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .video-wrapper { background: #1c1a3a; }
+    .video-wrapper .doc-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3em; }
+    .video-wrapper iframe, .video-wrapper video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; object-fit: contain; }
+    .video-play { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .video-play span { width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 28px; line-height: 64px; text-align: center; padding-left: 4px; box-sizing: border-box; }
+    .video-play:hover span, .video-play:focus-visible span { background: #1e1a5e; }
+    .video-play:focus-visible { outline: 3px solid #ffb300; outline-offset: -3px; }
+    .video-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.8); color: #fff; font-size: 16px; }
+    .video-alt { margin-top: 8px; padding: 8px 12px; min-height: 44px; border: 1px solid #667eea; border-radius: 6px; background: #fff; color: #3a3f9e; font-size: 16px; cursor: pointer; }
+    .video-alt:disabled { opacity: .6; cursor: default; }
+    .video-alt[hidden] { display: none; }
     .doc-wrapper { background: #f4f6fb; }
     .doc-wrapper img.doc-thumb { object-fit: contain !important; background: #fff; }
     .doc-wrapper .doc-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 3em; color: #667eea; }
@@ -1213,8 +1224,9 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.5.0';
+    const APP_VERSION = '2.5.1';
     const CHANGELOG = [
+        { version: '2.5.1', date: '2026-12-28', notes: '修正影片作品沒有預覽畫面、按播放沒反應；點預覽圖即可播放，播不出來時可換一種方式播放' },
         { version: '2.5.0', date: '2026-12-25', notes: '版面統一：手機不再超出畫面、字放大；畫廊可以直接選資料夾，作者姓名放在最上面；列印徽章、公開畫廊、登入試算表與 QR Code 收進右上角 ⋮；上傳結果有浮動通知，作品載入中先顯示骨架' },
         { version: '2.4.0', date: '2026-12-15', notes: '新增繳交 Google 簡報連結（試算表勾選「允許簡報連結」的資料夾才出現），並可上傳 PDF、PPTX；畫廊顯示第一頁縮圖與「開啟」按鈕，按讚方式不變；列印徽章只取圖片' },
         { version: '2.3.0', date: '2026-12-06', notes: '上傳圖片自動裁掉白邊／透明邊，主體置中後輸出剛好為試算表設定尺寸（例：6×6cm＝709×709px），畫廊大小一致' },
@@ -1871,7 +1883,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
                     mediaContent = `<div class="audio-wrapper"><div style="padding: 20px; text-align: center; color: #666;">音檔載入錯誤</div></div>`;
                 }
             } else if (file.mimeType.startsWith('video/')) {
-                mediaContent = `<div class="image-wrapper"><video controls data-file-id="${file.id}" class="media-player" style="width: 100%; height: 100%; object-fit: contain;" src=""></video></div>`;
+                mediaContent = videoMediaHtml(file);
             } else {
                 // 預設圖示
                 mediaContent = `<div class="image-wrapper" style="display: flex; align-items: center; justify-content: center; font-size: 3em; color: #667eea;">📁</div>`;
@@ -1886,6 +1898,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
                         <h3 class="card-title">${escapeHtmlText(file.name)}</h3>
                         <p class="author-name">${escapeHtmlText(file.authorName)}</p>
                         <p class="file-description" style="font-size: 0.9em; color: #444; margin-top: 5px;">${escapeHtmlText(file.description || '無作品說明')}</p>
+                        ${String(file.mimeType).startsWith('video/') ? '<button type="button" class="video-alt" hidden>播不出來？換一種方式播放</button>' : ''}
                         ${getDocKind(file) ? `<a class="doc-open" href="${getDocOpenUrl(file)}" target="_blank" rel="noopener">📖 開啟${escapeHtmlText(getDocKind(file))}</a><span class="doc-tag">${escapeHtmlText(getDocKind(file))}</span>` : ''}
                     </div>
                     <div class="like-section">
@@ -1903,11 +1916,9 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
                 likeButton.addEventListener('click', () => handleLike(file.id, likeButton));
             }
             
-            // 綁定視訊媒體載入事件（只針對視訊，音檔已經直接載入）
-            const mediaPlayer = card.querySelector('.media-player');
-            if (mediaPlayer && file.mimeType.startsWith('video/')) {
-                mediaPlayer.addEventListener('play', () => loadMediaData(mediaPlayer, file.id));
-            }
+            // 影片：點預覽圖才載入播放器（v2.5.1）
+            const videoBox = card.querySelector('.video-wrapper');
+            if (videoBox) bindVideoBox(videoBox, file, card.querySelector('.video-alt'));
 
             slots[index].replaceWith(card);
         }));
@@ -2309,51 +2320,72 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 
     // --- 輔助函數 ---
     
-    /**
-     * 非同步載入媒體 Base64 資料
-     */
-    async function loadMediaData(mediaElement, fileId) {
-        // 檢查是否已經載入過
-        if (mediaElement.src && mediaElement.src.startsWith('data:')) {
-            return;
-        }
-        
-        // 暫停播放，防止重複觸發
-        mediaElement.pause();
-        
-        // 顯示載入中訊息
-        const card = mediaElement.closest('.card');
-        const imageWrapper = card.querySelector('.image-wrapper');
-        
-        let loadingMessage = imageWrapper.querySelector('.loading-message');
-        if (!loadingMessage) {
-            loadingMessage = document.createElement('div');
-            loadingMessage.className = 'message loading-message';
-            loadingMessage.textContent = '媒體載入中...';
-            imageWrapper.appendChild(loadingMessage);
-        }
+    // --- 影片卡片（v2.5.1）---
+    // 預覽圖用雲端硬碟縮圖；點下去先用雲端硬碟播放器，播不出來再改由後端直接載入
+    function videoMediaHtml(file) {
+        const label = escapeHtmlText('播放 ' + (file.authorName || file.name) + ' 的影片');
+        return `<div class="image-wrapper video-wrapper">`
+            + `<div class="doc-fallback">🎬</div>`
+            + `<img class="video-thumb" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(file.id)}&sz=w800" alt="" loading="lazy" onerror="this.remove()">`
+            + `<button type="button" class="video-play" aria-label="${label}"><span aria-hidden="true">▶</span></button>`
+            + `</div>`;
+    }
 
-        try {
-            const response = await runGAS('getMediaAsBase64', fileId);
-            if (response.success) {
-                mediaElement.src = response.dataUrl;
-                mediaElement.load(); // 重新載入媒體
-            } else {
-                console.error('載入媒體失敗:', response.message);
-                alert('載入媒體失敗: ' + response.message);
-            }
-        } catch (error) {
-            console.error('載入媒體錯誤:', error);
-            alert('載入媒體錯誤: ' + error.message);
-        } finally {
-            // 移除載入中訊息
-            const card = mediaElement.closest('.card');
-            const imageWrapper = card.querySelector('.image-wrapper');
-            const loadingMessage = imageWrapper.querySelector('.loading-message');
-            if (loadingMessage) {
-                loadingMessage.remove();
+    let stopCurrentVideo = null;
+    function bindVideoBox(box, file, altButton) {
+        let run = 0;
+        function reset() {
+            run++;
+            box.querySelectorAll('iframe,video,.video-note').forEach(el => el.remove());
+            altButton.hidden = true;
+            altButton.disabled = false;
+        }
+        function begin() {
+            if (stopCurrentVideo && stopCurrentVideo !== reset) stopCurrentVideo();
+            reset();
+            stopCurrentVideo = reset;
+        }
+        function playInDrive() {
+            begin();
+            const frame = document.createElement('iframe');
+            frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(file.id) + '/preview';
+            frame.allow = 'autoplay; fullscreen';
+            frame.allowFullscreen = true;
+            frame.title = file.name;
+            box.appendChild(frame);
+            altButton.hidden = false;
+        }
+        async function playDirect() {
+            begin();
+            const mine = run;
+            altButton.hidden = false;
+            altButton.disabled = true;
+            const note = document.createElement('div');
+            note.className = 'video-note';
+            note.setAttribute('role', 'status');
+            note.textContent = '影片載入中，請稍候…';
+            box.appendChild(note);
+            try {
+                const response = await runGAS('getMediaAsBase64', file.id);
+                if (mine !== run) return;
+                if (!response.success) throw new Error(response.message || '無法讀取影片');
+                const video = document.createElement('video');
+                video.controls = true;
+                video.playsInline = true;
+                video.src = response.dataUrl;
+                note.remove();
+                box.appendChild(video);
+                altButton.hidden = true;
+                video.play().catch(() => {});
+            } catch (error) {
+                if (mine !== run) return;
+                console.error('載入影片失敗:', error);
+                reset();
+                showToast('影片載入失敗，請再按一次播放。', false);
             }
         }
+        box.querySelector('.video-play').addEventListener('click', playInDrive);
+        altButton.addEventListener('click', playDirect);
     }
     
     // =================================================================
@@ -2467,7 +2499,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   <!-- 腳註 -->
   <div class="footer-credit">
     <p>車城國小資訊老師徐吉德整理製作@2026</p>
-    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.5.0</p>
+    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.5.1</p>
   </div>
 </body>
 </html>
