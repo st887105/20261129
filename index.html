@@ -975,6 +975,9 @@
     .video-alt { margin-top: 8px; padding: 8px 12px; min-height: 44px; border: 1px solid #667eea; border-radius: 6px; background: #fff; color: #3a3f9e; font-size: 16px; cursor: pointer; }
     .video-alt:disabled { opacity: .6; cursor: default; }
     .video-alt[hidden] { display: none; }
+    /* 播放中的影片放大成一整列，雲端硬碟播放器的暫停、全螢幕按鈕才不會被切掉（v2.5.2） */
+    .card.video-on { grid-column: 1 / -1; scroll-margin-top: 90px; transform: none; }
+    .card.video-on .video-wrapper { padding-top: 0; height: min(75vh, 640px); min-height: 340px; }
     .doc-wrapper { background: #f4f6fb; }
     .doc-wrapper img.doc-thumb { object-fit: contain !important; background: #fff; }
     .doc-wrapper .doc-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 3em; color: #667eea; }
@@ -1224,8 +1227,9 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.5.1';
+    const APP_VERSION = '2.5.2';
     const CHANGELOG = [
+        { version: '2.5.2', date: '2026-12-28', notes: '影片播放時放大成一整列，暫停與全螢幕按鈕完整顯示' },
         { version: '2.5.1', date: '2026-12-28', notes: '修正影片作品沒有預覽畫面、按播放沒反應；點預覽圖即可播放，播不出來時可換一種方式播放' },
         { version: '2.5.0', date: '2026-12-25', notes: '版面統一：手機不再超出畫面、字放大；畫廊可以直接選資料夾，作者姓名放在最上面；列印徽章、公開畫廊、登入試算表與 QR Code 收進右上角 ⋮；上傳結果有浮動通知，作品載入中先顯示骨架' },
         { version: '2.4.0', date: '2026-12-15', notes: '新增繳交 Google 簡報連結（試算表勾選「允許簡報連結」的資料夾才出現），並可上傳 PDF、PPTX；畫廊顯示第一頁縮圖與「開啟」按鈕，按讚方式不變；列印徽章只取圖片' },
@@ -2336,6 +2340,8 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
         let run = 0;
         function reset() {
             run++;
+            const card = box.closest('.card');
+            if (card) card.classList.remove('video-on');
             box.querySelectorAll('iframe,video,.video-note').forEach(el => el.remove());
             altButton.hidden = true;
             altButton.disabled = false;
@@ -2344,6 +2350,8 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
             if (stopCurrentVideo && stopCurrentVideo !== reset) stopCurrentVideo();
             reset();
             stopCurrentVideo = reset;
+            const card = box.closest('.card');
+            if (card) { card.classList.add('video-on'); card.scrollIntoView({ block: 'start' }); }
         }
         function playInDrive() {
             begin();
@@ -2499,7 +2507,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   <!-- 腳註 -->
   <div class="footer-credit">
     <p>車城國小資訊老師徐吉德整理製作@2026</p>
-    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.5.1</p>
+    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.5.2</p>
   </div>
 </body>
 </html>
