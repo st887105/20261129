@@ -1051,6 +1051,83 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 .sk i:first-child{height:210px;margin:0;border-radius:0}.sk i:last-child{width:55%}
 @keyframes skMove{from{background-position:200% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk i{animation:none}}
+/* ===== 教師主控台 v2.6.0（class 都用 tc- 開頭） ===== */
+#teacherView{max-width:1680px;margin:0 auto}
+.tc-box{background:#fff;border:1px solid #d9d5ec;border-radius:16px;padding:16px;margin:0 0 14px}
+.tc-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.tc-top h2{margin:0;text-align:left;font-size:24px}
+.tc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tc-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.tc-filters label{display:block;font-size:16px;font-weight:700;margin:0}
+.tc-filters select,.tc-filters input{width:100%;margin-top:4px}
+.tc-btn{min-height:48px;padding:8px 16px;border:1px solid #aaa3cc;border-radius:12px;background:#fff;color:#33285f;font-family:inherit;font-size:17px;font-weight:700;line-height:1.3;cursor:pointer;width:auto;margin:0}
+.tc-btn:hover{background:#ebe8f7}
+.tc-btn[aria-pressed=true],.tc-btn.main{background:#43348a;border-color:#43348a;color:#fff}
+.tc-btn.del{border-color:#a3321a;color:#a3321a}.tc-btn.del:hover{background:#fbeae5}
+.tc-btn.danger{background:#a3321a;border-color:#a3321a;color:#fff}
+.tc-btn:disabled{background:#dcd9ea;border-color:#dcd9ea;color:#5d5878;cursor:default}
+.tc-btn:focus-visible,.tc-dialog :focus-visible,#teacherView :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.tc-chip{border-radius:99px;font-weight:500}
+.tc-note{font-size:16px;color:#4b4668;margin:0}
+.tc-tag{display:inline-block;margin:2px 6px 2px 0;padding:2px 10px;border-radius:99px;font-size:15px;font-weight:700;background:#fef3c7;color:#854d0e;white-space:nowrap}
+.tc-tag.bad{background:#fbe0d9;color:#8f2811}.tc-tag.soft{background:#ebe8f7;color:#4b4668}
+.tc-thumb{min-width:88px;position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:10px;overflow:hidden;background:#ebe8f7;font-size:34px;text-decoration:none;flex:none}
+.tc-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.tc-desc{white-space:pre-line;margin:0;font-size:17px}
+.tc-none{color:#5d5878}
+.tc-table{overflow:auto;max-height:75vh;border:1px solid #d9d5ec;border-radius:16px;background:#fff}
+.tc-table table{border-collapse:separate;border-spacing:0;width:100%;font-size:17px;line-height:1.6}
+.tc-table th,.tc-table td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #d9d5ec;background:#fff}
+.tc-table thead th{position:sticky;top:0;z-index:2;background:#43348a;color:#fff;white-space:nowrap}
+.tc-table .who{position:sticky;left:0;z-index:1;font-weight:900;font-size:18px;min-width:7rem;max-width:12rem;box-shadow:2px 0 0 #d9d5ec}
+.tc-table thead .who{z-index:3}
+.tc-table .wide{min-width:16rem;max-width:30rem}
+.tc-table .nowrap{white-space:nowrap}
+.tc-table td:last-child .tc-row{min-width:11rem;flex-wrap:nowrap}
+.tc-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.tc-cards.list{grid-template-columns:minmax(0,1fr)}
+.tc-card{background:#fff;border:1px solid #d9d5ec;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.tc-card.flag{border:2px solid #a3321a}
+.tc-card .tc-thumb{width:100%;height:220px;border-radius:0}
+.tc-card .in{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tc-card h3{margin:0;font-size:20px;color:#1f1b36}
+.tc-card .tc-row{margin-top:auto;padding-top:8px}
+.tc-cards.list .tc-card{flex-direction:row}
+.tc-cards.list .tc-thumb{width:200px;height:auto;min-height:170px}
+.tc-log td{font-size:16px}
+/* 對話框：電腦在中間，手機從底部滑出 */
+.tc-dialog{border:0;padding:0;border-radius:18px;width:min(620px,calc(100vw - 32px));max-height:92vh;overflow:auto;color:#1f1b36;background:#fff;box-shadow:0 20px 60px rgba(31,27,54,.4)}
+.tc-dialog::backdrop{background:rgba(31,27,54,.6)}
+.tc-dialog form{display:grid;gap:14px;padding:22px;grid-template-columns:minmax(0,1fr)}
+.tc-dialog h2{margin:0;text-align:left;font-size:23px}
+.tc-dialog label{display:block;font-weight:700;margin:0}
+.tc-dialog input,.tc-dialog textarea{width:100%;margin-top:4px;font-weight:400;font-family:inherit;line-height:1.6}
+.tc-dialog .who{display:flex;gap:14px;align-items:center}
+.tc-dialog .who b{font-size:22px;display:block}
+.tc-dialog .tc-thumb{width:120px;height:120px}
+.tc-dialog.del .tc-thumb{width:180px;height:180px}
+.tc-dialog .tc-row{justify-content:flex-end}
+.tc-err{margin:0;padding:10px 14px;border-radius:12px;background:#fbe0d9;color:#8f2811;font-weight:700;font-size:17px}
+#teacherView [hidden],.tc-dialog [hidden]{display:none!important}
+@media(max-width:760px){
+ .tc-filters{grid-template-columns:minmax(0,1fr)}
+ .tc-box{padding:14px}
+ .tc-table td:last-child .tc-row{min-width:0}
+ .tc-thumb{width:88px;height:88px}
+ .tc-table{overflow:visible;max-height:none;border:0;background:none}
+ .tc-table table,.tc-table tbody,.tc-table tr,.tc-table td{display:block;width:auto}
+ .tc-table thead{display:none}
+ .tc-table tr{background:#fff;border:1px solid #d9d5ec;border-radius:16px;margin-bottom:12px;overflow:clip}
+ .tc-table td,.tc-table .who,.tc-table .wide{position:static;min-width:0;max-width:none;box-shadow:none;padding:8px 14px;border-bottom:0}
+ .tc-table .who{background:#43348a;color:#fff;font-size:20px}
+ .tc-table td:not(.who)::before{content:attr(data-l);display:block;font-size:15px;font-weight:700;color:#5d5878}
+ .tc-cards.list .tc-card{flex-direction:column}
+ .tc-cards.list .tc-thumb{width:100%;height:200px}
+ .tc-dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0}
+ .tc-dialog form{padding:18px 16px 22px}
+ .tc-dialog.del .tc-thumb{width:120px;height:120px}
+ .tc-dialog .tc-row .tc-btn{flex:1 1 9rem}
+}
 </style>
 </head>
 <body>
@@ -1068,7 +1145,8 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
       <button id="navGeneratePublicGallery" style="display:none;">🌐 生成公開畫廊</button>
       <button id="ccMore" type="button" aria-label="老師功能" aria-expanded="false" aria-controls="ccMenu">⋮</button>
       <div id="ccMenu" hidden>
-        <p>老師功能（前三項要輸入密碼）</p>
+        <p>老師功能（前四項要輸入密碼）</p>
+        <button type="button" data-a="console">🛠️ 教師主控台（修改、刪除作品）</button>
         <button type="button" data-a="doc">📄 生成徽章列印文件</button>
         <button type="button" data-a="pub">🌐 生成公開畫廊</button>
         <button type="button" data-a="admin">🔑 登入檢視試算表</button>
@@ -1193,6 +1271,60 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     </div>
   </div>
 
+  <!-- 教師主控台（v2.6.0） -->
+  <div id="teacherView" class="view">
+    <section class="tc-box">
+      <div class="tc-top">
+        <h2>🛠️ 教師主控台</h2>
+        <div class="tc-row">
+          <button type="button" class="tc-btn" id="tcTabWorks" aria-pressed="true">學生作品</button>
+          <button type="button" class="tc-btn" id="tcTabLog" aria-pressed="false">修改紀錄</button>
+          <button type="button" class="tc-btn" id="tcReload">重新整理</button>
+          <button type="button" class="tc-btn" id="tcLogout">登出</button>
+        </div>
+      </div>
+      <div id="tcWorksTools">
+        <div class="tc-filters">
+          <label for="tcFolder">選擇資料夾<select id="tcFolder"></select></label>
+          <label for="tcSearch">找姓名或說明<input type="text" id="tcSearch" placeholder="例如：王小明" autocomplete="off"></label>
+        </div>
+        <div class="tc-row" id="tcChips" role="group" aria-label="篩選作品" style="margin-top:14px"></div>
+        <div class="tc-row" id="tcViews" role="group" aria-label="檢視方式" style="margin-top:10px">
+          <button type="button" class="tc-btn" data-view="table">📋 表格</button>
+          <button type="button" class="tc-btn" data-view="list">📝 清單</button>
+          <button type="button" class="tc-btn" data-view="cards">🖼️ 圖卡</button>
+        </div>
+      </div>
+    </section>
+    <p class="tc-note" id="tcCount" role="status" style="margin:0 4px 10px"></p>
+    <div id="tcBoard"></div>
+  </div>
+
+  <dialog id="tcLoginDialog" class="tc-dialog" aria-labelledby="tcLoginTitle"><form method="dialog">
+    <h2 id="tcLoginTitle">登入教師主控台</h2>
+    <label for="tcPassword">主控台密碼<input type="password" id="tcPassword" autocomplete="current-password"></label>
+    <p class="tc-note">閒置 60 分鐘或重新整理網頁後，要再登入一次。</p>
+    <p class="tc-err" role="alert" hidden></p>
+    <div class="tc-row"><button type="button" class="tc-btn" data-close>取消</button><button type="submit" class="tc-btn main">登入</button></div>
+  </form></dialog>
+
+  <dialog id="tcEditDialog" class="tc-dialog" aria-labelledby="tcEditTitle"><form method="dialog">
+    <h2 id="tcEditTitle">修改作品資料</h2>
+    <div class="who" data-work></div>
+    <label for="tcName">學生姓名<input type="text" id="tcName" maxlength="20" autocomplete="off"></label>
+    <div><label for="tcDesc">作品說明<textarea id="tcDesc" rows="5" maxlength="3000"></textarea></label><p class="tc-note" id="tcDescNote" style="margin-top:4px"></p></div>
+    <p class="tc-err" role="alert" hidden></p>
+    <div class="tc-row"><button type="button" class="tc-btn" data-close>取消</button><button type="submit" class="tc-btn main">存檔</button></div>
+  </form></dialog>
+
+  <dialog id="tcDeleteDialog" class="tc-dialog del" aria-labelledby="tcDeleteTitle"><form method="dialog">
+    <h2 id="tcDeleteTitle">要刪除這件作品嗎？</h2>
+    <div class="who" data-work></div>
+    <p id="tcDeleteNote" style="margin:0"></p>
+    <p class="tc-err" role="alert" hidden></p>
+    <div class="tc-row"><button type="button" class="tc-btn" data-close autofocus>取消</button><button type="submit" class="tc-btn danger">移到垃圾桶</button></div>
+  </form></dialog>
+
   <!-- v2.1 徽章列印視窗 -->
   <div id="badgeModal" class="badge-modal">
     <div class="badge-modal-box">
@@ -1227,8 +1359,9 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.5.2';
+    const APP_VERSION = '2.6.0';
     const CHANGELOG = [
+        { version: '2.6.0', date: '2026-12-28', notes: '新增教師主控台：老師從右上角 ⋮ 登入後，可以篩出說明是亂碼或姓名要確認的作品，修改姓名與作品說明、刪除錯誤作品（移到垃圾桶，可復原），雲端硬碟與試算表紀錄同步更新' },
         { version: '2.5.2', date: '2026-12-28', notes: '影片播放時放大成一整列，暫停與全螢幕按鈕完整顯示' },
         { version: '2.5.1', date: '2026-12-28', notes: '修正影片作品沒有預覽畫面、按播放沒反應；點預覽圖即可播放，播不出來時可換一種方式播放' },
         { version: '2.5.0', date: '2026-12-25', notes: '版面統一：手機不再超出畫面、字放大；畫廊可以直接選資料夾，作者姓名放在最上面；列印徽章、公開畫廊、登入試算表與 QR Code 收進右上角 ⋮；上傳結果有浮動通知，作品載入中先顯示骨架' },
@@ -1308,6 +1441,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
                 loadGallery(options.folderName);
             }
         }
+        if (viewName === 'teacher') document.getElementById('teacherView').classList.add('active');
         state.currentView = viewName;
     }
 
@@ -1341,6 +1475,10 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
                     showToast('先選好資料夾，再按一次 ⋮', true);
                 } else if (a === 'doc') handleGenerateDoc();
                 else handleGeneratePublicGallery();
+            }
+            if (a === 'console') {
+                if (state.foldersData.length) window.openTeacherConsole();
+                else showToast('資料夾還在載入，請再等一下', false);
             }
             if (a === 'admin') {
                 switchView('upload');
@@ -2501,13 +2639,240 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
         return id;
     }
   </script>
+  <script>
+  // =================================================================
+  // 教師主控台（v2.6.0）：清單沿用 getFileGalleryData，修改與刪除走 teacher* 動作
+  // 登入憑證只放在記憶體，重新整理就要再登入（教室電腦比較安全）
+  // =================================================================
+  (() => {
+    const $ = id => document.getElementById(id), esc = escapeHtmlText;
+    const tc = { token: '', files: [], folder: '', filter: 'all', view: innerWidth <= 760 ? 'cards' : 'table', tab: 'works', run: 0, log: [], current: null };
+    const GARBAGE = /data:[\w.+-]+\/[\w.+-]+;base64,|[A-Za-z0-9+/=]{80,}/i;
+    const REAL_NAME = /^\p{Script=Han}{2,4}$|^\p{Script=Han}+(?:[・·‧．]\p{Script=Han}+)+$/u;
+    const FILTERS = [
+      ['all', '全部', () => true],
+      ['garbage', '說明是亂碼', f => f.tags.garbage],
+      ['name', '姓名要確認', f => f.tags.name],
+      ['dup', '同一人多件', f => f.tags.dup],
+      ['empty', '沒有說明', f => f.tags.empty]
+    ];
+
+    function tagFiles(files) {
+      const count = {};
+      files.forEach(f => { count[f.authorName] = (count[f.authorName] || 0) + 1; });
+      files.forEach(f => {
+        const d = String(f.description || '').trim();
+        f.tags = { garbage: GARBAGE.test(d), empty: !d, name: !REAL_NAME.test(String(f.authorName || '').trim()), dup: count[f.authorName] > 1 };
+      });
+      return sortFilesNewestFirst(files);
+    }
+
+    async function call(action, data = {}) {
+      const res = await gasPost(action, { token: tc.token, ...data });
+      if (res && res.success) return res;
+      const err = new Error((res && res.message) || '沒有收到回應');
+      err.code = res && res.code;
+      if (err.code === 'AUTH') { tc.token = ''; openLogin(err.message); }
+      throw err;
+    }
+
+    /* ---------- 對話框 ---------- */
+    function openDialog(dlg) { showErr(dlg, ''); if (!dlg.open) dlg.showModal(); }
+    function showErr(dlg, text) { const p = dlg.querySelector('.tc-err'); p.textContent = text; p.hidden = !text; }
+    document.querySelectorAll('.tc-dialog').forEach(dlg => {
+      dlg.querySelector('[data-close]').onclick = () => dlg.close();
+      dlg.addEventListener('cancel', e => { if (dlg.dataset.busy) e.preventDefault(); });
+    });
+    // 送出時鎖住按鈕，避免連按兩次
+    function onSubmit(dlg, busyText, work) {
+      dlg.querySelector('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (dlg.dataset.busy) return;
+        const btns = dlg.querySelectorAll('button'), main = dlg.querySelector('[type=submit]'), label = main.textContent;
+        dlg.dataset.busy = '1'; btns.forEach(b => b.disabled = true); main.textContent = busyText; showErr(dlg, '');
+        try { await work(); dlg.close(); }
+        catch (err) { showErr(dlg, err.code === 'AUTH' ? '剛剛登入過期了，內容還在，請再按一次。' : err.message); }
+        finally { delete dlg.dataset.busy; btns.forEach(b => b.disabled = false); main.textContent = label; }
+      });
+    }
+
+    /* ---------- 登入 ---------- */
+    function openLogin(message) {
+      $('tcPassword').value = '';
+      openDialog($('tcLoginDialog'));
+      if (message) showErr($('tcLoginDialog'), message);
+      $('tcPassword').focus();
+    }
+    onSubmit($('tcLoginDialog'), '登入中…', async () => {
+      const password = $('tcPassword').value;
+      if (!password) throw new Error('請輸入密碼');
+      const res = await gasPost('teacherLogin', { password });
+      $('tcPassword').value = '';
+      if (!res.success) throw new Error(res.message);
+      tc.token = res.token;
+      // 修改到一半登入過期時，留在原本的視窗，不要清掉老師打的字
+      if (!document.querySelector('.tc-dialog[open]:not(#tcLoginDialog)')) showConsole();
+    });
+    window.openTeacherConsole = () => tc.token ? showConsole() : openLogin('');
+
+    function showConsole() {
+      switchView('teacher');
+      const sel = $('tcFolder');
+      if (!sel.options.length) state.foldersData.forEach(f => sel.add(new Option(f.name, f.name)));
+      tc.folder = state.lastSelectedFolder || tc.folder || (state.foldersData[0] || {}).name || '';
+      sel.value = tc.folder;
+      setTab('works');
+    }
+    $('tcLogout').onclick = () => {
+      gasPost('teacherLogout', { token: tc.token }).catch(() => {});
+      tc.token = ''; tc.files = []; tc.log = []; tc.run++; $('tcBoard').innerHTML = '';
+      switchView('gallery', { folderName: tc.folder });
+      showToast('已登出教師主控台', true);
+    };
+
+    /* ---------- 載入 ---------- */
+    async function load() {
+      const run = ++tc.run;
+      $('tcCount').textContent = '載入中…';
+      $('tcBoard').innerHTML = '<div class="tc-cards">' + '<div class="sk" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(4) + '</div>';
+      try {
+        if (tc.tab === 'log') {
+          const res = await call('teacherLog');
+          if (run !== tc.run) return;
+          tc.log = res.entries;
+        } else {
+          const res = await runGAS('getFileGalleryData', tc.folder);
+          if (run !== tc.run) return;
+          if (!res.success) throw new Error(res.message);
+          tc.files = tagFiles(res.files || []);
+        }
+        render();
+      } catch (err) {
+        if (run !== tc.run) return;
+        $('tcCount').textContent = '';
+        $('tcBoard').innerHTML = `<p class="tc-err">載入失敗：${esc(err.message)}。請按「重新整理」再試一次。</p>`;
+      }
+    }
+    function setTab(tab) {
+      tc.tab = tab;
+      $('tcTabWorks').setAttribute('aria-pressed', tab === 'works');
+      $('tcTabLog').setAttribute('aria-pressed', tab === 'log');
+      $('tcWorksTools').hidden = tab !== 'works';
+      load();
+    }
+
+    /* ---------- 畫面 ---------- */
+    const when = ms => ms ? new Date(ms).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    const icon = f => getDocKind(f) ? '📄' : /^video/.test(f.mimeType) ? '🎬' : /^audio/.test(f.mimeType) ? '🎵' : '🖼️';
+    const thumbUrl = f => /^image\//.test(f.mimeType) ? f.imageUrl : /^audio\//.test(f.mimeType) ? '' : (f.thumbUrl || getDocThumbUrl(f));
+    const thumb = f => `<a class="tc-thumb" href="${esc(f.linkUrl || f.url)}" target="_blank" rel="noopener" title="開新分頁看原檔" aria-label="看 ${esc(f.authorName)} 的原檔"><span aria-hidden="true">${icon(f)}</span>${thumbUrl(f) ? `<img src="${esc(thumbUrl(f))}" alt="" loading="lazy" onerror="this.remove()">` : ''}</a>`;
+    const garbageText = d => `這段說明有 ${String(d).length.toLocaleString()} 個字，是圖片亂碼，開頭是「${String(d).slice(0, 22)}…」`;
+    const desc = f => f.tags.garbage ? `<p class="tc-desc">${esc(garbageText(f.description))}</p>` : f.tags.empty ? '<p class="tc-desc tc-none">無作品說明</p>' : `<p class="tc-desc">${esc(f.description)}</p>`;
+    const tags = f => (f.tags.garbage ? '<span class="tc-tag bad">說明是亂碼</span>' : '') + (f.tags.name ? '<span class="tc-tag">姓名要確認</span>' : '') + (f.tags.dup ? '<span class="tc-tag soft">同一人多件</span>' : '');
+    const buttons = f => `<div class="tc-row"><button type="button" class="tc-btn" data-edit="${esc(f.id)}">修改</button><button type="button" class="tc-btn del" data-del="${esc(f.id)}">刪除</button></div>`;
+
+    function render() {
+      if (tc.tab === 'log') return renderLog();
+      $('tcChips').innerHTML = FILTERS.map(([k, label, fn]) => `<button type="button" class="tc-btn tc-chip" data-filter="${k}" aria-pressed="${k === tc.filter}">${label} ${tc.files.filter(fn).length}</button>`).join('');
+      $('tcViews').querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === tc.view));
+      const q = $('tcSearch').value.trim().toLowerCase(), pass = FILTERS.find(x => x[0] === tc.filter)[2];
+      const rows = tc.files.filter(f => pass(f) && (!q || (f.authorName + ' ' + (f.description || '')).toLowerCase().includes(q)));
+      $('tcCount').textContent = `顯示 ${rows.length} 件，這個資料夾共 ${tc.files.length} 件`;
+      if (!rows.length) { $('tcBoard').innerHTML = `<p class="cc-empty">${tc.files.length ? '沒有符合條件的作品。' : '這個資料夾還沒有作品。'}</p>`; return; }
+      if (tc.view === 'table') {
+        $('tcBoard').innerHTML = `<div class="tc-table" tabindex="0" aria-label="學生作品表格"><table><thead><tr><th class="who">姓名</th><th>作品</th><th>作品說明</th><th>提醒</th><th>票數</th><th>上傳時間</th><th>處理</th></tr></thead><tbody>${rows.map(f =>
+          `<tr><td class="who">${esc(f.authorName)}</td><td data-l="作品">${thumb(f)}</td><td class="wide" data-l="作品說明">${desc(f)}</td><td data-l="提醒">${tags(f) || '沒有'}</td><td class="nowrap" data-l="票數">${Number(f.likes) || 0} 票</td><td data-l="上傳時間">${when(getFileTimestamp(f))}</td><td data-l="處理">${buttons(f)}</td></tr>`).join('')}</tbody></table></div>`;
+      } else {
+        $('tcBoard').innerHTML = `<div class="tc-cards ${tc.view === 'list' ? 'list' : ''}">${rows.map(f =>
+          `<article class="tc-card ${f.tags.garbage || f.tags.name ? 'flag' : ''}">${thumb(f)}<div class="in"><h3>${esc(f.authorName)}</h3><div>${tags(f)}</div>${desc(f)}<p class="tc-note">${Number(f.likes) || 0} 票，${when(getFileTimestamp(f))} 上傳</p>${buttons(f)}</div></article>`).join('')}</div>`;
+      }
+    }
+
+    function renderLog() {
+      $('tcCount').textContent = tc.log.length ? '最近 100 筆，最新的在最上面' : '';
+      if (!tc.log.length) { $('tcBoard').innerHTML = '<p class="cc-empty">還沒有修改紀錄。</p>'; return; }
+      const change = x => {
+        const out = [];
+        if (x.action !== '刪除' && x.oldName && x.oldName !== x.newName) out.push(`姓名：${x.oldName} → ${x.newName}`);
+        if (x.action !== '刪除' && x.oldName && x.oldDesc !== x.newDesc) out.push(`說明：${x.oldDesc || '（空白）'} → ${x.newDesc || '（空白）'}`);
+        if (x.action === '刪除') out.push('移到垃圾桶');
+        return out.join('\n') || '放回畫廊';
+      };
+      $('tcBoard').innerHTML = `<div class="tc-table tc-log" tabindex="0" aria-label="修改紀錄"><table><thead><tr><th class="who">姓名</th><th>動作</th><th>改了什麼</th><th>時間</th><th>結果</th><th>處理</th></tr></thead><tbody>${tc.log.map(x =>
+        `<tr><td class="who">${esc(x.oldName || x.newName)}</td><td class="nowrap" data-l="動作">${esc(x.action)}</td><td class="wide" data-l="改了什麼"><p class="tc-desc">${esc(change(x))}</p></td><td data-l="時間">${when(x.time)}</td><td data-l="結果">${esc(x.result)}</td><td data-l="處理">${x.canRestore ? `<button type="button" class="tc-btn" data-restore="${esc(x.id)}">復原</button>` : '不用處理'}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    /* ---------- 修改、刪除、復原 ---------- */
+    const workBox = f => `${thumb(f)}<div><b>${esc(f.authorName)}</b><span class="tc-note">${esc(f.name)}<br>${Number(f.likes) || 0} 票，${when(getFileTimestamp(f))} 上傳</span></div>`;
+    // 送回畫面上看到的內容，後端發現已經被改過就會拒絕
+    const seen = f => ({ fileId: f.id, oldLabel: f.linkUrl ? f.authorName : f.name, oldDescription: f.description || '' });
+
+    function openEdit(f) {
+      tc.current = f;
+      const d = $('tcEditDialog');
+      d.querySelector('[data-work]').innerHTML = workBox(f);
+      $('tcName').value = f.authorName;
+      $('tcDesc').value = f.tags.garbage ? '' : (f.description || '');
+      $('tcDescNote').textContent = f.tags.garbage ? `原本是 ${String(f.description).length.toLocaleString()} 個字的亂碼，這裡先清空，按「存檔」才會生效。` : '沒有要寫說明可以留空白。';
+      openDialog(d);
+      (f.tags.garbage || !f.tags.name ? $('tcDesc') : $('tcName')).focus();
+    }
+    onSubmit($('tcEditDialog'), '存檔中…', async () => {
+      const f = tc.current, name = $('tcName').value.trim(), description = $('tcDesc').value.trim();
+      if (!name) throw new Error('姓名不能空白');
+      const res = await call('teacherUpdate', { ...seen(f), name, description });
+      Object.assign(f, { authorName: res.authorName, description: res.description });
+      if (res.name) f.name = res.name;
+      tc.files = tagFiles(tc.files); render();
+      showToast(res.unchanged ? '內容沒有改變' : res.recorded === false ? '✅ 已修改（試算表沒有這件的上傳紀錄）' : `✅ 已修改 ${name} 的作品資料`, true);
+    });
+
+    function openDelete(f) {
+      tc.current = f;
+      const d = $('tcDeleteDialog');
+      d.querySelector('[data-work]').innerHTML = workBox(f);
+      d.querySelector('[type=submit]').textContent = f.linkUrl ? '從畫廊移除' : '移到垃圾桶';
+      $('tcDeleteNote').textContent = f.linkUrl
+        ? '只會移除畫廊上的連結，學生自己的簡報不受影響。之後可以在「修改紀錄」復原。'
+        : '畫廊會馬上看不到。檔案移到雲端硬碟垃圾桶，30 天內可以在「修改紀錄」按復原，超過就會被 Google 永久刪除。';
+      openDialog(d);
+    }
+    onSubmit($('tcDeleteDialog'), '刪除中…', async () => {
+      const f = tc.current;
+      await call('teacherDelete', seen(f));
+      tc.files = tagFiles(tc.files.filter(x => x !== f)); render();
+      showToast(`✅ 已刪除 ${f.authorName} 的作品，可以在「修改紀錄」復原`, true);
+    });
+
+    async function restore(btn) {
+      btn.disabled = true; btn.textContent = '復原中…';
+      try { await call('teacherRestore', { logId: btn.dataset.restore }); showToast('✅ 已復原', true); load(); }
+      catch (err) { btn.disabled = false; btn.textContent = '復原'; if (err.code !== 'AUTH') showToast('❌ ' + err.message, false); }
+    }
+
+    /* ---------- 事件 ---------- */
+    $('tcBoard').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.restore) return restore(b);
+      const f = tc.files.find(x => x.id === (b.dataset.edit || b.dataset.del)); if (!f) return;
+      b.dataset.edit ? openEdit(f) : openDelete(f);
+    });
+    $('tcChips').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { tc.filter = b.dataset.filter; render(); } });
+    $('tcViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { tc.view = b.dataset.view; render(); } });
+    $('tcSearch').addEventListener('input', render);
+    $('tcFolder').addEventListener('change', e => { tc.folder = state.lastSelectedFolder = e.target.value; tc.filter = 'all'; $('tcSearch').value = ''; load(); });
+    $('tcTabWorks').onclick = () => setTab('works');
+    $('tcTabLog').onclick = () => setTab('log');
+    $('tcReload').onclick = load;
+  })();
+  </script>
   
   <div id="ccToast" role="status" aria-live="polite" hidden></div>
 
   <!-- 腳註 -->
   <div class="footer-credit">
     <p>車城國小資訊老師徐吉德整理製作@2026</p>
-    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.5.2</p>
+    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.6.0</p>
   </div>
 </body>
 </html>
