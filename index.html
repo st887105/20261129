@@ -1051,7 +1051,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
 .sk i:first-child{height:210px;margin:0;border-radius:0}.sk i:last-child{width:55%}
 @keyframes skMove{from{background-position:200% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk i{animation:none}}
-/* ===== 教師主控台 v2.6.2（class 都用 tc- 開頭） ===== */
+/* ===== 教師主控台 v2.6.3（class 都用 tc- 開頭） ===== */
 #teacherView{max-width:1680px;margin:0 auto}
 .tc-box{background:#fff;border:1px solid #d9d5ec;border-radius:16px;padding:16px;margin:0 0 14px}
 .tc-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
@@ -1272,7 +1272,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     </div>
   </div>
 
-  <!-- 教師主控台（v2.6.2） -->
+  <!-- 教師主控台（v2.6.3） -->
   <div id="teacherView" class="view">
     <section class="tc-box">
       <div class="tc-top">
@@ -1361,8 +1361,9 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
     // 本系統網址（GitHub Pages），用來製作 QR Code
     const PRODUCTION_URL = window.location.href.split('?')[0].split('#')[0];
 
-    const APP_VERSION = '2.6.2';
+    const APP_VERSION = '2.6.3';
     const CHANGELOG = [
+        { version: '2.6.3', date: '2026-12-28', notes: '加強安全：後端只提供畫廊裡的檔案；老師功能的密碼連續輸入錯誤 5 次會暫停 5 分鐘，登入過的裝置不受別人影響' },
         { version: '2.6.2', date: '2026-12-28', notes: '教師主控台改用原本的管理員密碼登入，不用另外設定' },
         { version: '2.6.1', date: '2026-12-28', notes: '教師主控台新增「登入歷程」：記錄每次登入的時間、成功或失敗、裝置，不記錄輸入的密碼' },
         { version: '2.6.0', date: '2026-12-28', notes: '新增教師主控台：老師從右上角 ⋮ 登入後，可以篩出說明是亂碼或姓名要確認的作品，修改姓名與作品說明、刪除錯誤作品（移到垃圾桶，可復原），雲端硬碟與試算表紀錄同步更新' },
@@ -2580,14 +2581,23 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
         });
     }
 
+    function deviceInfo() {
+        let trust = '';
+        try { trust = localStorage.getItem('ccGalleryDevice') || ''; } catch (e) { /* 不能讀就當新裝置 */ }
+        return { trust, device: window.tcDeviceName ? window.tcDeviceName() : '' };
+    }
+
     async function gasPost(action, data = {}) {
         const res = await fetch(GAS_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action, ...data })
+            body: JSON.stringify({ action, ...data, ...('password' in data ? deviceInfo() : {}) })
         });
         if (!res.ok) throw new Error('[GAS POST] HTTP ' + res.status);
-        return res.json();
+        const json = await res.json();
+        // 登入成功時後端給這台裝置一個代號；只用來分開計算錯誤次數，不能拿來登入
+        if (json && json.trust) { try { localStorage.setItem('ccGalleryDevice', json.trust); } catch (e) { /* 不能存就算了 */ } }
+        return json;
     }
 
     /**
@@ -2645,7 +2655,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   </script>
   <script>
   // =================================================================
-  // 教師主控台（v2.6.2）：清單沿用 getFileGalleryData，修改與刪除走 teacher* 動作
+  // 教師主控台（v2.6.3）：清單沿用 getFileGalleryData，修改與刪除走 teacher* 動作
   // 登入憑證只放在記憶體，重新整理就要再登入（教室電腦比較安全）
   // =================================================================
   (() => {
@@ -2714,6 +2724,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
       if (message) showErr($('tcLoginDialog'), message);
       $('tcPassword').focus();
     }
+    window.tcDeviceName = deviceName; // 其他老師功能的登入歷程也用
     onSubmit($('tcLoginDialog'), '登入中…', async () => {
       const password = $('tcPassword').value;
       if (!password) throw new Error('請輸入密碼');
@@ -2897,7 +2908,7 @@ input[type=text],input[type=password],input[type=url],select,input[type=file],te
   <!-- 腳註 -->
   <div class="footer-credit">
     <p>車城國小資訊老師徐吉德整理製作@2026</p>
-    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.6.2</p>
+    <p class="version">車城國小學生作品畫廊與按讚投票系統V2026｜版本 2.6.3</p>
   </div>
 </body>
 </html>
